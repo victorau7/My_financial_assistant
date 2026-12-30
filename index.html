@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0f293d">
+  <script>try{var t=localStorage.getItem('mf-theme');if(!t||t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
   <meta name="description" content="Controle pessoal de contas a pagar e receber com alertas, metas e dashboards.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Meu Financeiro">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,7 +30,7 @@
       --surface-subtle: #f8fafc;
       --ink: #132230;
       --ink-secondary: #46586b;
-      --muted: #6e8094;
+      --muted: #54687c;
       --line: #e3e9f0;
       --line-strong: #d0dae4;
       --red: #cf3f46;
@@ -47,6 +51,58 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-top: env(safe-area-inset-top, 0px);
     }
+
+    :root { color-scheme: light; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --navy: #cfe3f2;
+      --navy-mid: #a9c6da;
+      --navy-soft: #8fb3cc;
+      --teal: #2dd4bf;
+      --teal-dark: #5eead4;
+      --teal-light: #0d2f2c;
+      --teal-border: #155e57;
+      --bg: #0b141c;
+      --surface: #13222f;
+      --surface-subtle: #182a3a;
+      --ink: #e8f1f8;
+      --ink-secondary: #b9cbdb;
+      --muted: #93a9bc;
+      --line: #22384c;
+      --line-strong: #2e4a63;
+      --red: #fb7185;
+      --red-soft: #3a1620;
+      --red-border: #6d2436;
+      --green: #34d399;
+      --green-soft: #0c2b21;
+      --yellow: #fbbf24;
+      --yellow-soft: #33270c;
+      --shadow-xs: 0 1px 2px rgba(0,0,0,.35);
+      --shadow-sm: 0 4px 14px rgba(0,0,0,.35);
+      --shadow-md: 0 12px 32px rgba(0,0,0,.45);
+      --shadow-lg: 0 24px 64px rgba(0,0,0,.6);
+    }
+    :root[data-theme="dark"] .metric-icon { background: var(--surface-subtle); }
+    :root[data-theme="dark"] .metric-icon.expense,
+    :root[data-theme="dark"] .transaction-icon.expense { background: #38220f; color: #fdba74; }
+    :root[data-theme="dark"] .metric-icon.projection { background: #16283f; color: #93c5fd; }
+    :root[data-theme="dark"] .soft-pill,
+    :root[data-theme="dark"] .notice,
+    :root[data-theme="dark"] .agenda-header .agenda-count,
+    :root[data-theme="dark"] .status.future { background: var(--surface-subtle); color: var(--ink-secondary); border-color: var(--line); }
+    :root[data-theme="dark"] .cc-stat.due-box { background: #2b1d0e; border-color: #7c4a12; }
+    :root[data-theme="dark"] .cc-stat.avail-box { background: #0c2b21; border-color: #166534; }
+    :root[data-theme="dark"] .cc-bar-track,
+    :root[data-theme="dark"] .progress-track { background: var(--line); }
+    :root[data-theme="dark"] .status.today { background: #3a2a0c; color: #fcd34d; }
+    :root[data-theme="dark"] .small-action.delete,
+    :root[data-theme="dark"] .type-picker input:checked + span { background: var(--surface); }
+    :root[data-theme="dark"] .alert-strip { background: #2b1d0e; border-color: #7c4a12; color: #fdba74; }
+    :root[data-theme="dark"] .goal-tip { color: #99f6e4; }
+    :root[data-theme="dark"] .donut { background: conic-gradient(#22384c 0 100%); }
+    :root[data-theme="dark"] input,
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] textarea { background: var(--surface-subtle); color: var(--ink); }
 
     * {
       box-sizing: border-box;
@@ -119,9 +175,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--surface);
       border-bottom: 1px solid var(--line);
     }
 
@@ -345,10 +399,13 @@
       background: var(--surface-subtle);
     }
 
+    .month-picker strong::first-letter {
+      text-transform: uppercase;
+    }
+
     .month-picker strong {
       font-size: 12.5px;
       font-weight: 700;
-      text-transform: capitalize;
       min-width: 118px;
       text-align: center;
       color: var(--ink);
@@ -367,6 +424,7 @@
       margin-bottom: 18px;
       position: relative;
       overflow: hidden;
+      isolation: isolate;
       box-shadow: 0 14px 32px rgba(13, 36, 54, 0.16);
     }
 
@@ -376,9 +434,10 @@
       width: 320px;
       height: 320px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.11) 0%, transparent 70%);
-      right: -80px;
-      top: -120px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 65%);
+      right: -110px;
+      top: -150px;
+      z-index: 0;
       pointer-events: none;
     }
 
@@ -389,9 +448,16 @@
       width: 260px;
       height: 260px;
       position: absolute;
-      right: -70px;
-      bottom: -170px;
+      right: -90px;
+      bottom: -190px;
+      z-index: 0;
       pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
     }
 
     .hero-top-row {
@@ -1497,6 +1563,13 @@
       box-shadow: 0 0 0 3px rgba(11, 135, 125, 0.12);
     }
 
+    .field input[type="date"] {
+      min-width: 0;
+      max-width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     .field textarea {
       min-height: 88px;
       resize: vertical;
@@ -1517,7 +1590,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -1780,9 +1853,7 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: var(--surface);
       box-shadow: 0 -4px 24px rgba(15, 41, 61, 0.06);
       border-top: 1px solid var(--line);
     }
@@ -1909,6 +1980,26 @@
     }
     .welcome-card h3 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
     .welcome-card p { font-size: 13px; line-height: 1.55; color: var(--muted); margin: 0 0 14px; }
+    .planned-strip { border:1px solid var(--teal-border); background:var(--teal-light); color:var(--ink-secondary); display:flex; gap:10px; align-items:center; padding:13px 16px; border-radius:var(--radius-md); font-size:12.5px; font-weight:700; margin:0 0 18px; flex-wrap:wrap; }
+    .planned-strip button { margin-left:auto; border:0; background:rgba(11,135,125,.14); color:var(--teal-dark); padding:7px 11px; border-radius:8px; font-weight:800; }
+    .month-checks { display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:8px; }
+    .month-checks label { display:flex; gap:8px; align-items:center; border:1px solid var(--line); background:var(--surface-subtle); border-radius:11px; padding:10px 11px; font-size:12.5px; font-weight:700; color:var(--ink-secondary); cursor:pointer; }
+    .month-checks input { width:17px; height:17px; accent-color:var(--teal); flex:none; }
+    .planned-item { border:1px solid var(--line); border-radius:var(--radius-md); padding:15px; margin-top:12px; background:var(--surface-subtle); }
+    .planned-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .planned-head strong { font-size:14.5px; }
+    .planned-amount { font-weight:800; color:var(--teal-dark); }
+    .planned-chips { display:flex; gap:7px; flex-wrap:wrap; margin:11px 0; }
+    .planned-chip { font-size:11.5px; font-weight:700; border:1px solid var(--teal-border); background:var(--teal-light); color:var(--ink-secondary); padding:5px 9px; border-radius:99px; }
+    .report-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:14px; }
+    .report-table-wrap { overflow-x:auto; margin-top:14px; }
+    .report-table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:520px; }
+    .report-table th,.report-table td { padding:9px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+    .report-table th:first-child,.report-table td:first-child { text-align:left; text-transform:capitalize; }
+    .report-table th { color:var(--muted); }
+    .welcome-steps { margin: 0 0 16px; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--ink-secondary); }
+    .welcome-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .app-footer { max-width: 1220px; margin: 0 auto; padding: 0 18px calc(96px + var(--safe-bottom)); color: var(--muted); font-size: 11.5px; line-height: 1.6; text-align: center; }
 
     /* Desktop Breakpoint */
     @media (min-width: 900px) {
@@ -2003,7 +2094,10 @@
         display: inline-flex;
       }
       .content {
-        padding: 28px 32px 64px;
+        padding: 28px 32px 28px;
+      }
+      .app-footer {
+        padding: 0 32px 40px;
       }
       .topbar {
         padding: 0 32px;
@@ -2054,7 +2148,15 @@
         margin-bottom: 16px;
       }
       .section-header h1 {
-        font-size: 21px;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .app-footer {
+        padding: 0 18px calc(88px + var(--safe-bottom));
       }
       .section-header p {
         font-size: 12.5px;
@@ -2204,6 +2306,91 @@
         transition: none !important;
       }
     }
+
+    /* ===== Novo visual (referência: dashboard escuro azul-petróleo com vidro e brilho) ===== */
+    :root{--radius-sm:12px;--radius-md:16px;--radius-lg:22px;--radius-xl:26px}
+    body{background:
+      radial-gradient(900px 520px at 85% -10%,rgba(45,212,191,.20),transparent 60%),
+      radial-gradient(760px 520px at -10% 25%,rgba(37,99,235,.16),transparent 60%),
+      radial-gradient(700px 600px at 55% 115%,rgba(20,184,166,.13),transparent 60%),
+      linear-gradient(160deg,#e9f6f4,#eef4fb 55%,#e8f3f1);background-attachment:fixed}
+    :root[data-theme="dark"]{--bg:#04141f;--surface:#0c2436;--surface-subtle:#102c42;--line:rgba(125,211,252,.14);--line-strong:rgba(125,211,252,.28);--teal-light:rgba(20,184,166,.14);--teal-border:rgba(45,212,191,.35)}
+    :root[data-theme="dark"] body{background:
+      radial-gradient(900px 540px at 88% -8%,rgba(45,212,191,.28),transparent 60%),
+      radial-gradient(820px 560px at -12% 22%,rgba(37,99,235,.24),transparent 60%),
+      radial-gradient(760px 640px at 55% 118%,rgba(20,184,166,.20),transparent 60%),
+      linear-gradient(165deg,#062033,#04141f 55%,#03101a);background-attachment:fixed}
+    .panel,.metric-card,.settings-card,.welcome-card,.goal-card,.account-card,.credit-card,.planned-item,.agenda-panel{
+      border-radius:var(--radius-lg);border:1px solid var(--line);
+      background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.62));
+      box-shadow:0 14px 34px rgba(8,47,73,.10);backdrop-filter:blur(14px)}
+    :root[data-theme="dark"] .panel,:root[data-theme="dark"] .metric-card,:root[data-theme="dark"] .settings-card,
+    :root[data-theme="dark"] .welcome-card,:root[data-theme="dark"] .goal-card,:root[data-theme="dark"] .account-card,
+    :root[data-theme="dark"] .credit-card,:root[data-theme="dark"] .planned-item,:root[data-theme="dark"] .agenda-panel{
+      background:linear-gradient(150deg,rgba(23,58,84,.78),rgba(8,30,48,.86));
+      border-color:rgba(94,234,212,.16);box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06)}
+    .topbar{background:transparent;border-bottom:0;backdrop-filter:blur(10px)}
+    :root[data-theme="dark"] .topbar{background:linear-gradient(180deg,rgba(4,20,31,.72),rgba(4,20,31,0))}
+    .sidebar{background:linear-gradient(180deg,rgba(6,32,51,.96),rgba(4,20,31,.98));border-right:1px solid rgba(94,234,212,.14)}
+    .sidebar .nav-item,.sidebar button{border-radius:16px}
+    .sidebar .selected,.sidebar .active{background:linear-gradient(145deg,#14b8a6,#0d9488)!important;color:#ecfdf5!important;box-shadow:0 10px 26px rgba(20,184,166,.45)}
+    .bottom-nav{background:rgba(255,255,255,.86);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+    :root[data-theme="dark"] .bottom-nav{background:rgba(5,24,38,.88);border-top-color:rgba(94,234,212,.16)}
+    .bottom-nav button{border-radius:16px}
+    .bottom-nav button.selected{background:linear-gradient(145deg,rgba(20,184,166,.30),rgba(13,148,136,.18));color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,.35),0 8px 22px rgba(20,184,166,.28)}
+    .icon-button{border-radius:14px;background:rgba(255,255,255,.75);border:1px solid var(--line);backdrop-filter:blur(10px)}
+    :root[data-theme="dark"] .icon-button{background:rgba(16,44,66,.72);color:#cfe9f5}
+    .month-picker{border-radius:16px;background:rgba(255,255,255,.75);border:1px solid var(--line);backdrop-filter:blur(10px)}
+    :root[data-theme="dark"] .month-picker{background:rgba(16,44,66,.72)}
+    .primary-button{background:linear-gradient(135deg,#2dd4bf,#0d9488);border:0;color:#04231f;font-weight:800;border-radius:15px;box-shadow:0 12px 28px rgba(20,184,166,.38)}
+    .primary-button:hover{filter:brightness(1.06)}
+    .secondary-button{border-radius:15px}
+    :root[data-theme="dark"] .secondary-button{background:rgba(16,44,66,.8);color:#d7eef7;border:1px solid rgba(125,211,252,.22)}
+    .chip{border-radius:99px}
+    .chip.selected{background:linear-gradient(135deg,#2dd4bf,#0d9488);color:#04231f;border-color:transparent;font-weight:800}
+    .hero-banner{border-radius:26px;border:1px solid rgba(94,234,212,.30);
+      background:
+        radial-gradient(420px 220px at 92% 0%,rgba(94,234,212,.55),transparent 62%),
+        radial-gradient(520px 300px at 108% 118%,rgba(13,148,136,.75),transparent 64%),
+        linear-gradient(135deg,#0b3b57,#075e63 58%,#0d9488);
+      box-shadow:0 24px 52px rgba(4,47,46,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+    .hero-banner::before{background:radial-gradient(circle,rgba(153,246,228,.5),transparent 66%)}
+    .hero-banner::after{background:radial-gradient(circle,rgba(45,212,191,.42),transparent 66%)}
+    .hero-banner h2{font-size:clamp(34px,6vw,46px);letter-spacing:-.02em}
+    .hero-btn{border-radius:13px;background:rgba(4,32,40,.34);border:1px solid rgba(153,246,228,.35);backdrop-filter:blur(8px)}
+    .hero-btn.accent{background:linear-gradient(135deg,#5eead4,#2dd4bf);color:#04231f;font-weight:800}
+    .metric-card{padding:18px}
+    .metric-icon{border-radius:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+    :root[data-theme="dark"] .metric-icon.income{background:linear-gradient(145deg,rgba(52,211,153,.32),rgba(16,185,129,.14));color:#6ee7b7}
+    :root[data-theme="dark"] .metric-icon.expense{background:linear-gradient(145deg,rgba(251,113,133,.30),rgba(190,24,93,.14));color:#fda4af}
+    :root[data-theme="dark"] .metric-icon.projection{background:linear-gradient(145deg,rgba(167,139,250,.34),rgba(124,58,237,.14));color:#c4b5fd}
+    .chart-bar{border-radius:9px 9px 4px 4px}
+    .chart-bar.income{background:linear-gradient(180deg,#5eead4,#14b8a6)}
+    .chart-bar.expense{background:linear-gradient(180deg,#c4b5fd,#8b5cf6)}
+    .legend i.income{background:#2dd4bf}.legend i.expense{background:#a78bfa}
+    .donut{box-shadow:0 0 0 6px rgba(45,212,191,.08),0 16px 34px rgba(0,0,0,.28)}
+    .transaction-item{border-radius:18px}
+    .transaction-icon{border-radius:15px;font-size:17px}
+    .transaction-amount.income{color:#34d399}
+    .status{border-radius:99px}
+    .greeting{margin:2px 0 18px}
+    .greeting .greet-eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--teal-dark);text-transform:uppercase}
+    .greeting h2{margin:4px 0 2px;font-size:clamp(26px,5vw,36px);letter-spacing:-.02em}
+    .greeting p{margin:0;color:var(--muted);font-size:14px}
+    .cat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+    .cat-tile{border-radius:20px;padding:15px;border:1px solid var(--line);background:linear-gradient(150deg,rgba(255,255,255,.8),rgba(255,255,255,.55));backdrop-filter:blur(12px)}
+    :root[data-theme="dark"] .cat-tile{background:linear-gradient(150deg,rgba(23,58,84,.78),rgba(8,30,48,.86));border-color:rgba(94,234,212,.15)}
+    .cat-tile .cat-emoji{font-size:22px}
+    .cat-tile .cat-name{display:block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink-secondary)}
+    .cat-tile .cat-value{display:block;margin-top:2px;font-size:16px;font-weight:800}
+    .cat-tile .cat-bar{height:6px;border-radius:99px;background:rgba(125,211,252,.16);margin-top:10px;overflow:hidden}
+    .cat-tile .cat-bar i{display:block;height:100%;border-radius:99px}
+    input,select,textarea{border-radius:13px}
+    :root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:rgba(9,32,50,.82);border-color:rgba(125,211,252,.22)}
+    .entry-dialog{border-radius:26px}
+    :root[data-theme="dark"] .entry-dialog{background:linear-gradient(160deg,#0d2c44,#071e30);color:var(--ink);border:1px solid rgba(94,234,212,.2)}
+    .progress-track{border-radius:99px;overflow:hidden}
+    .progress-fill,.cc-bar-fill{background:linear-gradient(90deg,#2dd4bf,#34d399)}
   </style>
 </head>
 <body>
@@ -2233,6 +2420,7 @@
           </div>
         </div>
         <div class="topbar-right">
+          <button class="icon-button" id="theme-toggle" data-action="toggle-theme" aria-label="Ativar modo escuro" title="Modo escuro">🌙</button>
           <button class="icon-button" id="header-alerts" data-action="go-calendar" aria-label="Ver vencimentos" title="Ver vencimentos">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2249,6 +2437,7 @@
         </div>
       </header>
       <main id="content" class="content" tabindex="-1"></main>
+      <footer class="app-footer">🔒 Seus dados ficam salvos somente neste aparelho/navegador, sem conta e sem conexão com bancos. Limpar os dados do navegador apaga os registros — exporte um backup regularmente em Ajustes.</footer>
     </div>
 
     <nav id="bottom-nav" class="bottom-nav" aria-label="Navegação principal"></nav>
@@ -2401,7 +2590,9 @@ const CATEGORIES = {
   expense: ['Moradia','Alimentação','Transporte','Saúde','Educação','Lazer','Assinaturas','Impostos','Dívidas','Compras','Família','Outros'],
   income: ['Salário','Trabalho extra','Reembolso','Vendas','Investimentos','Aluguel recebido','Presente','Outros']
 };
-const COLORS = ['#0b877d','#3b82f6','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#10b981','#84cc16','#94a3b8'];
+const COLORS = ['#2dd4bf','#a78bfa','#38bdf8','#fbbf24','#f472b6','#34d399','#818cf8','#fb923c','#94a3b8'];
+const CAT_STYLE = {'Alimentação':['🍽️','#2dd4bf'],'Compras':['🛒','#34d399'],'Moradia':['🏠','#38bdf8'],'Transporte':['🚗','#fbbf24'],'Saúde':['💗','#f472b6'],'Educação':['📚','#818cf8'],'Lazer':['🎉','#a78bfa'],'Assinaturas':['📺','#c084fc'],'Impostos':['🧾','#fb923c'],'Dívidas':['💳','#fb7185'],'Família':['👨‍👩‍👧','#facc15'],'Salário':['💼','#34d399'],'Trabalho extra':['🧑‍💻','#2dd4bf'],'Vendas':['🏷️','#38bdf8'],'Investimentos':['📈','#34d399'],'Reembolso':['↩️','#a78bfa'],'Aluguel recebido':['🏠','#38bdf8'],'Presente':['🎁','#f472b6'],'Outros':['✨','#94a3b8']};
+const catStyle = c => CAT_STYLE[c] || CAT_STYLE['Outros'];
 const NAV = [
   {id:'home',label:'Início',icon:'home',mobile:true},
   {id:'transactions',label:'Lançamentos',icon:'list',mobile:true},
@@ -2444,8 +2635,8 @@ const formatMonth = s => monthFormat.format(dateFromISO(`${s}-01`));
 const safe = x => String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = ()=> (globalThis.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const defaultSettings = ()=>({openingBalance:0,reserve:0,reserveTarget:0,savingsGoal:0,reminderDays:3});
-const defaultData = ()=>({version:2,transactions:[],accounts:[],cards:[],transfers:[],settings:defaultSettings()});
-const ui = {tab:'home',month:monthKey(todayISO()),filterType:'all',filterStatus:'all',search:'',allMonths:false,hideValues:false};
+const defaultData = ()=>({version:2,transactions:[],accounts:[],cards:[],transfers:[],plannedPurchases:[],settings:defaultSettings()});
+const ui = {tab:'home',month:monthKey(todayISO()),filterType:'all',filterStatus:'all',search:'',allMonths:false,hideValues:false,reportPeriod:'month',report:null};
 let db = defaultData();
 let storageAvailable = true;
 let toastTimer;
@@ -2466,7 +2657,7 @@ function readData(){
     if(x){
       const obj=JSON.parse(x);
       if(obj&&Array.isArray(obj.transactions)&&obj.settings){
-        db={version:2,transactions:obj.transactions,accounts:Array.isArray(obj.accounts)?obj.accounts:[],cards:Array.isArray(obj.cards)?obj.cards:[],transfers:Array.isArray(obj.transfers)?obj.transfers:[],settings:{...defaultSettings(),...obj.settings}};
+        db={version:2,transactions:obj.transactions,accounts:Array.isArray(obj.accounts)?obj.accounts:[],cards:Array.isArray(obj.cards)?obj.cards:[],transfers:Array.isArray(obj.transfers)?obj.transfers:[],plannedPurchases:Array.isArray(obj.plannedPurchases)?obj.plannedPurchases:[],settings:{...defaultSettings(),...obj.settings}};
       }
     }
     ui.hideValues = localStorage.getItem('mf-hide-values') === '1';
@@ -2596,14 +2787,74 @@ function txRow(t,actions=false){
     <button class="small-action" data-action="edit" data-id="${safe(t.id)}">Editar</button>
     <button class="small-action delete" data-action="delete" data-id="${safe(t.id)}">Excluir</button>
   </div>`:'';
-  return `<article class="transaction-item"><div class="transaction-icon ${t.type}">${ICON(t.type==='income'?'arrowdown':'arrowup',18)}</div>
+  const [catEmoji,catColor]=catStyle(t.category);
+  return `<article class="transaction-item"><div class="transaction-icon ${t.type}" style="background:${catColor}26;box-shadow:inset 0 0 0 1px ${catColor}55">${catEmoji}</div>
   <div class="transaction-main"><div class="transaction-title" title="${title}">${title}</div><div class="transaction-subtitle">${category} · ${shortDate(t.due)}</div>${parts.length?`<div class="tx-extra">${safe(parts.join(' · '))}</div>`:''}${actions?note:''}${actionHtml}</div>
   <div class="transaction-side"><div class="transaction-amount tabular ${t.type}">${t.type==='income'?'+':'−'} ${money(t.amount)}</div><span class="status ${status.className}">${status.label}</span></div></article>`;
 }
 function emptyState(title,description,button=true){return `<div class="empty-state"><div class="empty-illustration">${ICON('wallet',28)}</div><h3>${title}</h3><p>${description}</p>${button?'<button data-action="new" class="primary-button">+ Adicionar lançamento</button>':''}</div>`;}
+function plannedAllocations(p){
+  const months=[...(p.months||[])].sort();if(!months.length)return [];
+  const base=Math.floor(p.amount/months.length),rem=p.amount%months.length;
+  return months.map((m,i)=>({month:m,amount:base+(i<rem?1:0)}));
+}
+function plannedReserveForMonth(m){return (db.plannedPurchases||[]).filter(p=>p.status!=='bought').reduce((s,p)=>s+(plannedAllocations(p).find(a=>a.month===m)?.amount||0),0);}
+function applyTheme(){
+  let pref='dark';try{pref=localStorage.getItem('mf-theme')||'dark';}catch{}
+  const dark=pref==='dark'||(pref==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#0b141c':'#0f293d');
+  const btn=$('#theme-toggle');if(btn){btn.textContent=dark?'☀️':'🌙';btn.setAttribute('aria-label',dark?'Ativar modo claro':'Ativar modo escuro');btn.title=dark?'Modo claro':'Modo escuro';}
+  return pref;
+}
+function setTheme(pref){try{localStorage.setItem('mf-theme',pref);}catch{}applyTheme();if(ui.tab==='settings')render();}
+function reportMonths(period){
+  if(period==='year'){const y=ui.month.slice(0,4);return Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`);}
+  if(period==='quarter')return [-2,-1,0].map(o=>addMonths(`${ui.month}-01`,o).slice(0,7));
+  return [ui.month];
+}
+function buildReport(period){
+  const months=reportMonths(period);
+  const txs=sortedTx(db.transactions.filter(t=>months.includes(monthKey(t.due))));
+  const byMonth=months.map(m=>({month:m,...monthlyTotals(m),planned:plannedReserveForMonth(m)}));
+  const total=k=>byMonth.reduce((s,x)=>s+x[k],0);
+  const cats=new Map();for(const t of txs.filter(t=>t.type==='expense'))cats.set(t.category||'Outros',(cats.get(t.category||'Outros')||0)+t.amount);
+  const topCats=[...cats.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const label=period==='year'?`Ano de ${ui.month.slice(0,4)}`:period==='quarter'?`Últimos 3 meses (${formatMonth(months[0])} a ${formatMonth(months[2])})`:`Mês de ${formatMonth(ui.month)}`;
+  return {period,months,label,txs,byMonth,topCats,inc:total('inc'),exp:total('exp'),net:total('net'),received:total('received'),paid:total('paid'),pendingIncome:total('pendingIncome'),pendingExpense:total('pendingExpense'),planned:total('planned')};
+}
+function reportHTML(r){
+  if(!r)return '<p class="small-note" style="margin:12px 0 0">Escolha o período e toque em <strong>Gerar relatório</strong>.</p>';
+  const rows=r.byMonth.map(x=>`<tr><td>${safe(formatMonth(x.month))}</td><td class="tabular">${money(x.inc)}</td><td class="tabular">${money(x.exp)}</td><td class="tabular">${money(x.net)}</td><td class="tabular">${money(x.planned)}</td></tr>`).join('');
+  const cats=r.topCats.length?`<div class="planned-chips">${r.topCats.map(([n,v])=>`<span class="planned-chip">${safe(n)}: ${money(v)}${r.exp?` (${Math.round(v/r.exp*100)}%)`:''}</span>`).join('')}</div>`:'<p class="small-note">Sem despesas no período.</p>';
+  return `<div class="summary-grid" style="margin-top:16px">${metric('Entradas previstas',r.inc,'No período','arrowdown','income')}${metric('Saídas previstas',r.exp,'No período','arrowup','expense')}${metric('Resultado previsto',r.net,'Entradas − saídas','chart','projection',r.net<0?'bad':'good')}${metric('Reserva p/ compras futuras',r.planned,'Nos meses do período','target','income')}</div>
+  <div class="pill-row"><span class="pill tabular">Recebido: ${money(r.received)}</span><span class="pill tabular">Pago: ${money(r.paid)}</span><span class="pill tabular">A receber: ${money(r.pendingIncome)}</span><span class="pill tabular">A pagar: ${money(r.pendingExpense)}</span><span class="pill">${r.txs.length} lançamento(s)</span></div>
+  <h3 style="margin:16px 0 4px;font-size:14px">Maiores despesas por categoria</h3>${cats}
+  <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Resultado</th><th>Reserva futura</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="report-actions"><button class="primary-button" data-action="report-csv">↓ Exportar lançamentos (CSV)</button><button class="secondary-button" data-action="report-copy">Copiar resumo</button></div>`;
+}
+function reportPanel(){
+  const opt=(v,l)=>`<button class="chip ${ui.reportPeriod===v?'selected':''}" data-action="report-period" data-value="${v}">${l}</button>`;
+  return `<div class="panel"><div class="section-heading"><h2>📊 Relatório</h2><span class="records-count">${ui.report?safe(ui.report.label):''}</span></div>
+  <div class="transactions-toolbar"><div class="filter-row">${opt('month','Este mês')}${opt('quarter','Últimos 3 meses')}${opt('year','Ano todo')}</div><button class="primary-button" data-action="generate-report">Gerar relatório</button></div>
+  <div id="report-result">${reportHTML(ui.report)}</div></div>`;
+}
+function exportReportCSV(){
+  const r=ui.report||buildReport(ui.reportPeriod);
+  const cell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=[['Data','Descrição','Tipo','Categoria','Valor (R$)','Status','Forma de pagamento'].join(';')];
+  for(const t of r.txs)lines.push([t.due.split('-').reverse().join('/'),cell(t.description),t.type==='income'?'Receita':'Despesa',cell(t.category),(t.amount/100).toFixed(2).replace('.',','),statusObj(t).label,cell(t.method||'')].join(';'));
+  downloadFile(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),`relatorio-${r.period}-${ui.month}.csv`);
+  toast('CSV do relatório gerado.');
+}
+async function copyReport(){
+  const r=ui.report||buildReport(ui.reportPeriod);
+  const text=`Relatório Meu Financeiro — ${r.label}\nEntradas previstas: ${rawMoney(r.inc)}\nSaídas previstas: ${rawMoney(r.exp)}\nResultado previsto: ${rawMoney(r.net)}\nRecebido: ${rawMoney(r.received)} · Pago: ${rawMoney(r.paid)}\nA receber: ${rawMoney(r.pendingIncome)} · A pagar: ${rawMoney(r.pendingExpense)}\nReserva para compras futuras: ${rawMoney(r.planned)}`;
+  try{await navigator.clipboard.writeText(text);toast('Resumo copiado.');}catch{toast('Não foi possível copiar neste navegador.',true);}
+}
 function renderHome(){
   const t=monthlyTotals(ui.month),monthTx=monthTransactions(ui.month),urgent=alerts(),over=overdueCount();
-  const banner=`<div class="hero-banner"><div>
+  const banner=`<div class="hero-banner"><div class="hero-content">
     <div class="hero-top-row"><span class="hero-eyebrow">SALDO DISPONÍVEL ESTIMADO</span><button class="eye-toggle" data-action="toggle-hide" aria-label="${ui.hideValues?'Mostrar valores':'Ocultar valores'}" title="${ui.hideValues?'Mostrar valores':'Ocultar valores'}">${ICON(ui.hideValues?'eyeoff':'eye',15)}</button></div>
     <h2 class="tabular">${money(getCurrentBalance())}</h2>
     <p>Soma dos saldos iniciais das suas contas com os recebimentos confirmados, descontando os pagamentos já efetuados.</p>
@@ -2615,13 +2866,18 @@ function renderHome(){
   </div><div class="hero-icon">${ICON('wallet',36)}</div></div>`;
   const strip=urgent.length?`<div class="alert-strip"><span>🔔</span><span>${over?`${over} lançamento${over>1?'s':''} atrasado${over>1?'s':''}. `:''}${urgent.length} lembrete${urgent.length>1?'s':''} exigindo atenção.</span><button data-action="go-calendar">Ver agenda ›</button></div>`:'';
   const cards=`<div class="summary-grid">${metric('A receber',t.pendingIncome,'Pendente no mês','arrowdown','income')}${metric('A pagar',t.pendingExpense,'Pendente no mês','arrowup','expense')}${metric('Entradas previstas',t.inc,'Total planejado','wallet','income')}${metric('Resultado previsto',t.net,'Entradas − saídas','chart','projection',t.net<0?'bad':'good')}</div>`;
-  const chart=`<div class="panel"><div class="panel-header"><div><h3>Fluxo de caixa planejado</h3><p>3 meses anteriores e 3 meses futuros (entradas e saídas registradas)</p></div><span class="soft-pill">−3m / +3m</span></div>${cashChart()}</div>`;
+  const chart=`<div class="panel"><div class="panel-header"><div><h3>Fluxo de caixa planejado</h3><p>2 meses anteriores, mês atual e 3 meses futuros (entradas e saídas registradas)</p></div><span class="soft-pill">−2m / +3m</span></div>${cashChart()}</div>`;
   const donut=`<div class="panel"><div class="panel-header"><div><h3>Para onde vai o dinheiro?</h3><p>Distribuição das despesas do mês</p></div></div>${categoryChart(monthTx)}</div>`;
-  const first=!db.transactions.length?`<div class="welcome-card"><h3>👋 Bem-vindo ao seu controle financeiro</h3><p>Comece informando seu saldo disponível na conta acima ou adicionando contas a pagar e valores a receber.</p><button class="primary-button" data-action="new">Cadastrar primeiro lançamento</button></div>`:'';
+  const first=!db.transactions.length?`<div class="welcome-card"><h3>👋 Bem-vindo ao seu controle financeiro</h3><p>Sem cadastro e sem conectar banco: seus dados ficam salvos somente neste aparelho. Para começar:</p><ol class="welcome-steps"><li>Informe seu <strong>saldo disponível</strong> atual;</li><li>Cadastre suas <strong>contas e cartões</strong> (opcional);</li><li>Registre a primeira <strong>receita ou despesa</strong> — pode escrever ou falar no Registro rápido.</li></ol><div class="welcome-actions"><button class="primary-button" data-action="open-balance">Informar saldo inicial</button><button class="secondary-button" data-action="new">Cadastrar primeiro lançamento</button></div></div>`:'';
   const monthSample=sortedTx(monthTx).filter(t=>!isSettled(t)).slice(0,5);
   const upcoming=`<div class="panel"><div class="section-heading"><h2>Próximos lançamentos</h2><button data-tab="transactions" class="link-button">Ver todos ›</button></div>${monthSample.length?`<div class="quick-list">${monthSample.map(t=>txRow(t)).join('')}</div>`:`<div class="simple-empty">Nenhum lançamento pendente para ${safe(formatMonth(ui.month))}.</div>`}</div>`;
   const insightPanel=`<div class="panel"><div class="section-heading"><h2>Diagnóstico financeiro</h2></div><div class="insight-list">${financialInsights(t,monthTx).map(x=>`<div class="insight ${x.kind}"><div class="insight-icon">${x.icon}</div><div><strong>${safe(x.title)}</strong><p>${safe(x.text)}</p></div></div>`).join('')}</div><div class="pill-row"><span class="pill tabular">Recebido: ${money(t.received)}</span><span class="pill tabular">Pago: ${money(t.paid)}</span></div></div>`;
-  return sectionHeader('Visão geral','Acompanhe seu dinheiro e tome decisões com clareza.')+first+strip+banner+cards+`<div class="dashboard-grid">${chart}${donut}</div><div class="dashboard-grid">${insightPanel}${upcoming}</div>`;
+  const plannedNow=plannedReserveForMonth(ui.month);const plannedStrip=plannedNow?`<div class="planned-strip"><span>🛒</span><span>Reserva para compras futuras em ${safe(formatMonth(ui.month))}: <strong>${money(plannedNow)}</strong></span><button data-action="go-goals">Ver compras futuras ›</button></div>`:'';
+  const greet=`<div class="greeting"><span class="greet-eyebrow">Finanças pessoais</span><h2>Olá, Victor 👋</h2><p>Aqui está a sua visão financeira de ${safe(formatMonth(ui.month))}.</p></div>`;
+  const catTiles=(()=>{const cats=categoryTotals(monthTx).slice(0,5);if(!cats.length)return '';
+    const total=cats.reduce((a,[,v])=>a+v,0);
+    return `<div class="panel" style="margin-bottom:18px"><div class="section-heading"><h2>Gastos por categoria</h2><button data-tab="transactions" class="link-button">Ver todos ›</button></div><div class="cat-tiles">${cats.map(([n,v])=>{const [e,c]=catStyle(n);return `<div class="cat-tile"><span class="cat-emoji">${e}</span><span class="cat-name">${safe(n)}</span><span class="cat-value tabular">${money(v)}</span><div class="cat-bar"><i style="width:${Math.max(4,Math.round(v/total*100))}%;background:${c}"></i></div></div>`;}).join('')}</div></div>`;})();
+  return greet+first+strip+banner+plannedStrip+cards+catTiles+`<div class="dashboard-grid">${chart}${donut}</div><div class="dashboard-grid">${insightPanel}${upcoming}</div>`;
 }
 function cashChart(){
   const offsets=[-2,-1,0,1,2,3];
@@ -2661,7 +2917,7 @@ function financialInsights(t,monthTx){
 function renderTransactions(){
   const filters=`<div class="transactions-toolbar"><div class="filter-row"><button class="chip ${ui.filterType==='all'?'selected':''}" data-action="type-filter" data-value="all">Tudo</button><button class="chip ${ui.filterType==='expense'?'selected':''}" data-action="type-filter" data-value="expense">A pagar</button><button class="chip ${ui.filterType==='income'?'selected':''}" data-action="type-filter" data-value="income">A receber</button></div><button class="link-button" data-action="toggle-all-months">${ui.allMonths?'Ver mês selecionado':'Ver todos os meses'}</button></div>`;
   const search=`<div class="search-row"><input id="tx-search" class="search-input" placeholder="🔎 Buscar por descrição, categoria, conta ou cartão" value="${safe(ui.search)}" aria-label="Buscar lançamentos"><select id="tx-status" class="select-filter" aria-label="Filtrar situação"><option value="all" ${ui.filterStatus==='all'?'selected':''}>Todos os status</option><option value="pending" ${ui.filterStatus==='pending'?'selected':''}>Pendentes</option><option value="settled" ${ui.filterStatus==='settled'?'selected':''}>Concluídos</option><option value="overdue" ${ui.filterStatus==='overdue'?'selected':''}>Atrasados</option></select></div>`;
-  return sectionHeader('Lançamentos','Cadastre, consulte, edite e confirme seus pagamentos e recebimentos.')+`<div class="panel"><div class="section-heading"><h2>Seus registros</h2><span class="records-count" id="tx-count"></span></div>${filters}${search}<div id="tx-result"></div></div>`;
+  return sectionHeader('Lançamentos','Cadastre, consulte, edite e confirme seus pagamentos e recebimentos.')+reportPanel()+`<div class="panel"><div class="section-heading"><h2>Seus registros</h2><span class="records-count" id="tx-count"></span></div>${filters}${search}<div id="tx-result"></div></div>`;
 }
 function filteredTx(){let arr=db.transactions.filter(t=>(ui.allMonths||monthKey(t.due)===ui.month)&&(ui.filterType==='all'||t.type===ui.filterType));
   if(ui.filterStatus==='pending')arr=arr.filter(t=>!isSettled(t));
@@ -2696,7 +2952,46 @@ function renderGoals(){
     <div class="goal-card"><div class="eyebrow">ECONOMIA DO MÊS</div><h3 style="margin-top:8px">Potencial para economizar</h3><div class="goal-amount tabular">${money(potential)}</div><div class="text-small muted tabular">Meta mensal: ${money(goal)}</div><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div><div class="goal-meta"><span>${goal?`${progress}% do objetivo previsto`:'Defina sua meta abaixo'}</span></div><p class="small-note" style="margin:14px 0 0">É uma <strong>projeção</strong> (entradas − despesas), não um valor efetivamente guardado.</p></div>
     <div class="goal-card"><h3>✏️ Atualizar minhas metas</h3><form id="goals-form" class="form-grid"><div class="field"><label for="goal-reserve">Reserva atual (R$)</label><input id="goal-reserve" type="text" inputmode="decimal" value="${moneyInput(reserve)}" required></div><div class="field"><label for="goal-target">Meta de reserva (R$)</label><input id="goal-target" type="text" inputmode="decimal" value="${moneyInput(target)}" required></div><div class="field wide"><label for="goal-monthly">Quero economizar por mês (R$)</label><input id="goal-monthly" type="text" inputmode="decimal" value="${moneyInput(goal)}" required></div><div class="field wide"><button class="primary-button" type="submit">Salvar minhas metas</button></div></form></div>
     <div class="goal-card"><h3>💡 Como definir minha reserva?</h3><p class="setting-info">Uma referência comum é acumular o equivalente a 3–6 meses de despesas essenciais, adaptando ao seu contexto e à estabilidade da renda.</p>${essentialsMonthly?`<div class="goal-tip tabular">Com os valores essenciais cadastrados em ${safe(formatMonth(ui.month))}:<br><strong>3 meses: ${money(essentialsMonthly*3)}</strong><br><strong>6 meses: ${money(essentialsMonthly*6)}</strong></div>`:'<div class="goal-tip">Cadastre despesas com moradia, alimentação, saúde, transporte, dívidas e impostos para obter uma estimativa baseada no seu mês.</div>'}<p class="setting-info" style="margin-top:14px">A reserva informada aqui é declaratória e não altera automaticamente seu saldo de conta, para evitar dupla contagem.</p></div>
-  </div>`;
+  </div>`+plannedPurchasesPanel();
+}
+function plannedPurchasesPanel(){
+  const items=[...(db.plannedPurchases||[])].sort((a,b)=>String(a.targetMonth||'').localeCompare(String(b.targetMonth||'')));
+  const next12=Array.from({length:12},(_,i)=>addMonths(`${monthKey(todayISO())}-01`,i).slice(0,7));
+  const checks=next12.map((m,i)=>`<label><input type="checkbox" name="planned-month" value="${m}" ${i<3?'checked':''}> ${safe(formatMonth(m))}</label>`).join('');
+  const list=items.length?items.map(p=>{
+    const alloc=plannedAllocations(p);
+    return `<div class="planned-item"><div class="planned-head"><strong>${p.status==='bought'?'✅':'🛒'} ${safe(p.description)}</strong><span class="planned-amount tabular">${money(p.amount)}</span></div>
+    <div class="small-note">${safe(p.category||'Compras')} · compra prevista para <strong>${safe(formatMonth(p.targetMonth||ui.month))}</strong>${p.status==='bought'?' · já comprada':` · reservar em ${alloc.length} mês(es)`}</div>
+    <div class="planned-chips">${alloc.map(a=>`<span class="planned-chip">${safe(formatMonth(a.month))}: ${money(a.amount)}</span>`).join('')}</div>
+    <div class="tx-actions">${p.status!=='bought'?`<button class="small-action success" data-action="planned-bought" data-id="${safe(p.id)}">✓ Marcar como comprada</button>`:''}<button class="small-action delete" data-action="planned-delete" data-id="${safe(p.id)}">Excluir</button></div></div>`;
+  }).join(''):'<div class="simple-empty" style="margin-top:12px">Nenhuma compra futura planejada. Cadastre abaixo e escolha em quais meses quer reservar o valor.</div>';
+  return `<div class="panel" style="margin-top:18px"><div class="section-heading"><h2>🛒 Compras futuras</h2><span class="records-count">${items.filter(p=>p.status!=='bought').length} planejada(s)</span></div>
+  <p class="small-note">Planeje uma compra e divida o valor entre os meses que você escolher. A reserva aparece na tela inicial e nos relatórios, mas <strong>não vira despesa</strong> até você marcar como comprada.</p>
+  <form id="planned-form" class="form-grid" style="margin-top:14px">
+    <div class="field wide"><label for="planned-desc">O que você quer comprar? *</label><input id="planned-desc" maxlength="90" placeholder="Ex.: Notebook, viagem, geladeira..." required></div>
+    <div class="field"><label for="planned-amount">Valor total (R$) *</label><input id="planned-amount" inputmode="decimal" placeholder="0,00" required></div>
+    <div class="field"><label for="planned-target">Mês da compra *</label><input id="planned-target" type="month" value="${next12[2]}" required></div>
+    <div class="field wide"><label for="planned-category">Categoria</label><select id="planned-category">${CATEGORIES.expense.map(c=>`<option ${c==='Compras'?'selected':''}>${safe(c)}</option>`).join('')}</select></div>
+    <div class="field wide"><label>Reservar o valor nestes meses *</label><div class="month-checks">${checks}</div><small>O valor total será dividido igualmente entre os meses marcados.</small></div>
+    <div class="field wide"><button class="primary-button" type="submit">Adicionar compra futura</button></div>
+  </form>${list}</div>`;
+}
+function savePlanned(e){
+  e.preventDefault();
+  const description=$('#planned-desc').value.trim(),amount=parseMoney($('#planned-amount').value),targetMonth=$('#planned-target').value;
+  const months=[...document.querySelectorAll('input[name="planned-month"]:checked')].map(x=>x.value).sort();
+  if(!description||!(amount>0)||!/^\d{4}-\d{2}$/.test(targetMonth))return toast('Confira a descrição, o valor e o mês da compra.',true);
+  if(!months.length)return toast('Marque pelo menos um mês para reservar o valor.',true);
+  db.plannedPurchases=db.plannedPurchases||[];
+  db.plannedPurchases.push({id:uid(),description,amount,category:$('#planned-category').value,targetMonth,months,status:'planned',createdAt:new Date().toISOString()});
+  if(saveData()){render();toast(`Compra futura planejada: ${rawMoney(amount)} em ${months.length} mês(es).`);}
+}
+function plannedBought(id){
+  const p=(db.plannedPurchases||[]).find(x=>x.id===id);if(!p)return;
+  if(!confirm(`Marcar “${p.description}” como comprada e criar uma despesa de ${rawMoney(p.amount)}?`))return;
+  p.status='bought';
+  db.transactions.push({id:uid(),type:'expense',description:p.description,category:p.category||'Compras',amount:p.amount,due:todayISO(),status:'pending',paidAt:null,notes:'Compra futura planejada no aplicativo.',method:'Não informada',accountId:null,reminderDays:db.settings.reminderDays??3,groupId:null,seriesType:null,installmentNumber:null,installmentsTotal:null,createdAt:new Date().toISOString()});
+  if(saveData()){render();toast('Compra registrada como despesa pendente em Lançamentos.');}
 }
 function moneyInput(cents){return (Number(cents||0)/100).toFixed(2).replace('.',',');}
 function renderAccounts(){
@@ -2757,6 +3052,7 @@ function renderSettings(){
   const count=db.transactions.length;
   return sectionHeader('Configurações','Personalize o controle e cuide dos seus dados.',false)+`<div class="settings-grid">
     <div class="settings-card"><h3>⚙️ Preferências financeiras</h3><p>Ajuste de saldo adicional (somado aos saldos iniciais cadastrados em Contas e cartões) e antecedência padrão dos lembretes.</p><form id="settings-form" class="form-grid"><div class="field wide"><label for="setting-balance">Saldo inicial adicional (R$)</label><input id="setting-balance" type="text" inputmode="decimal" value="${moneyInput(db.settings.openingBalance)}" required></div><div class="field wide"><label for="setting-reminder">Antecedência padrão para lembretes</label><select id="setting-reminder">${[0,1,3,7,15].map(n=>`<option value="${n}" ${db.settings.reminderDays===n?'selected':''}>${n===0?'No dia do vencimento':`${n} dia${n>1?'s':''} antes`}</option>`).join('')}</select></div><div class="field wide"><button class="primary-button" type="submit">Salvar preferências</button></div></form></div>
+    <div class="settings-card"><h3>🌙 Aparência</h3><p>Escolha o tema do aplicativo. No automático, ele acompanha o modo claro/escuro do seu aparelho.</p><div class="filter-row"><button class="chip" data-action="set-theme" data-value="light">☀️ Claro</button><button class="chip" data-action="set-theme" data-value="dark">🌙 Escuro</button><button class="chip" data-action="set-theme" data-value="auto">Automático</button></div></div>
     <div class="settings-card"><h3>💾 Backup e restauração</h3><p>Seus <strong>${count} registros</strong> estão salvos neste navegador. Faça backup regularmente para não perdê-los caso troque ou limpe o celular.</p><div class="button-stack"><button class="primary-button" data-action="export">↓ Exportar backup (.json)</button><button class="secondary-button" data-action="import">↑ Restaurar backup</button></div><input id="import-file" type="file" accept=".json,application/json" class="hidden"><div class="privacy-box"><span>🔒</span><span>Sem conexão bancária e sem envio automático dos seus dados a servidores. O backup JSON contém informações pessoais <strong>sem criptografia</strong>; guarde-o em lugar seguro.</span></div></div>
     <div class="settings-card"><h3>📱 Como instalar no celular</h3><p>Quando o aplicativo estiver em um endereço <strong>HTTPS</strong>, abra-o pelo navegador do celular e use <strong>Adicionar à tela inicial</strong> (Android) ou <strong>Compartilhar › Adicionar à Tela de Início</strong> (Safari no iPhone).</p><div class="notice">O aplicativo instalado funciona como um app nativo em tela cheia. Os registros ficam salvos apenas neste aparelho/navegador, até que você restaure um backup.</div></div>
     <div class="settings-card danger-zone"><h3>🗑️ Limpar lançamentos</h3><p>Remove todas as contas, recebimentos e suas observações deste aparelho. Não é possível desfazer sem um backup.</p><button class="secondary-button" data-action="clear">Apagar todos os lançamentos</button><p class="setting-info" style="margin-top:14px">As preferências e metas serão mantidas.</p></div>
@@ -2871,7 +3167,7 @@ function deleteTx(id){const t=db.transactions.find(x=>x.id===id);if(!t)return;if
 function saveSettings(e){e.preventDefault();const amount=parseMoney($('#setting-balance').value);if(!Number.isFinite(amount)||Math.abs(amount)>1e13)return toast('Informe um saldo inicial válido.',true);db.settings.openingBalance=amount;db.settings.reminderDays=Number($('#setting-reminder').value);saveData();render();toast('Preferências atualizadas.');}
 function saveGoals(e){e.preventDefault();const values=[$('#goal-reserve').value,$('#goal-target').value,$('#goal-monthly').value].map(parseMoney);if(values.some(v=>!Number.isFinite(v)||v<0))return toast('Informe valores válidos, iguais ou maiores que zero.',true);[db.settings.reserve,db.settings.reserveTarget,db.settings.savingsGoal]=values;saveData();render();toast('Metas atualizadas.');}
 function downloadFile(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-function exportData(){const backup={version:2,app:'Meu Financeiro',exportedAt:new Date().toISOString(),transactions:db.transactions,accounts:db.accounts||[],cards:db.cards||[],transfers:db.transfers||[],settings:db.settings};downloadFile(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),`meu-financeiro-backup-${todayISO()}.json`);toast('Backup gerado. Guarde o arquivo em local seguro.');}
+function exportData(){const backup={version:2,app:'Meu Financeiro',exportedAt:new Date().toISOString(),transactions:db.transactions,accounts:db.accounts||[],cards:db.cards||[],transfers:db.transfers||[],plannedPurchases:db.plannedPurchases||[],settings:db.settings};downloadFile(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),`meu-financeiro-backup-${todayISO()}.json`);toast('Backup gerado. Guarde o arquivo em local seguro.');}
 function normalizeImport(data){
   if(!data||!Array.isArray(data.transactions)||!data.settings||data.transactions.length>10000)throw Error('Backup inválido ou muito grande.');
   const t=data.transactions.map((x,i)=>{
@@ -2883,7 +3179,8 @@ function normalizeImport(data){
   const accounts=Array.isArray(data.accounts)?data.accounts.filter(x=>x&&typeof x.name==='string').map(x=>({id:String(x.id||uid()),name:String(x.name).slice(0,70),institution:String(x.institution||'').slice(0,70),type:['checking','savings','cash','digital'].includes(x.type)?x.type:'checking',openingBalance:Number.isFinite(Number(x.openingBalance))?Math.round(Number(x.openingBalance)):0})):[];
   const cards=Array.isArray(data.cards)?data.cards.filter(x=>x&&typeof x.name==='string').map(x=>({id:String(x.id||uid()),name:String(x.name).slice(0,70),issuer:String(x.issuer||'').slice(0,70),limit:Number.isFinite(Number(x.limit))?Math.max(0,Math.round(Number(x.limit))):0,used:Number.isFinite(Number(x.used))?Math.max(0,Math.round(Number(x.used))):0,closingDay:Math.min(31,Math.max(1,Number(x.closingDay)||1)),dueDay:Math.min(31,Math.max(1,Number(x.dueDay)||10))})):[];
   const transfers=Array.isArray(data.transfers)?data.transfers.filter(x=>x&&x.from&&x.to&&Number.isFinite(x.amount)&&x.amount>0):[];
-  return {version:2,transactions:t,accounts,cards,transfers,settings};
+  const plannedPurchases=Array.isArray(data.plannedPurchases)?data.plannedPurchases.filter(x=>x&&typeof x.description==='string'&&Number(x.amount)>0).map(x=>({id:String(x.id||uid()),description:String(x.description).slice(0,90),amount:Math.round(Number(x.amount)),category:String(x.category||'Compras').slice(0,90),targetMonth:/^\d{4}-\d{2}$/.test(x.targetMonth)?x.targetMonth:monthKey(todayISO()),months:Array.isArray(x.months)?x.months.filter(m=>/^\d{4}-\d{2}$/.test(m)).slice(0,36):[],status:x.status==='bought'?'bought':'planned',createdAt:typeof x.createdAt==='string'?x.createdAt:''})).filter(x=>x.months.length):[];
+  return {version:2,transactions:t,accounts,cards,transfers,plannedPurchases,settings};
 }
 async function importData(file){if(!file)return;try{const raw=await file.text();const cleaned=normalizeImport(JSON.parse(raw));if(!confirm(`Restaurar ${cleaned.transactions.length} registros do backup? Isso vai SUBSTITUIR os ${db.transactions.length} registros e todas as configurações atuais deste aparelho.`))return;db=cleaned;if(!saveData())return;render();toast('Backup restaurado com sucesso.');}catch(err){console.warn(err);toast('Arquivo inválido. Selecione um backup JSON gerado pelo aplicativo.',true);}finally{const input=$('#import-file');if(input)input.value='';}}
 function escapeICS(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
@@ -2907,9 +3204,18 @@ function bindEvents(){
     else if(act==='close-balance')closeBalanceModal();
     else if(act==='toggle-hide'){ui.hideValues=!ui.hideValues;try{localStorage.setItem('mf-hide-values',ui.hideValues?'1':'0');}catch{}render();}
     else if(act==='go-calendar')showTab('calendar');
+    else if(act==='go-goals')showTab('goals');
+    else if(act==='toggle-theme'){const dark=document.documentElement.dataset.theme==='dark';setTheme(dark?'light':'dark');}
+    else if(act==='set-theme')setTheme(btn.dataset.value);
+    else if(act==='report-period'){ui.reportPeriod=btn.dataset.value;ui.report=null;render();}
+    else if(act==='generate-report'){ui.report=buildReport(ui.reportPeriod);render();}
+    else if(act==='report-csv')exportReportCSV();
+    else if(act==='report-copy')copyReport();
+    else if(act==='planned-bought')plannedBought(id);
+    else if(act==='planned-delete'){if(confirm('Excluir esta compra futura planejada?')){db.plannedPurchases=(db.plannedPurchases||[]).filter(x=>x.id!==id);saveData();render();toast('Compra futura excluída.');}}
     else if(act==='close-editor')closeEditor();
-    else if(act==='prev-month'){ui.month=addMonths(`${ui.month}-01`,-1).slice(0,7);render();}
-    else if(act==='next-month'){ui.month=addMonths(`${ui.month}-01`,1).slice(0,7);render();}
+    else if(act==='prev-month'){ui.month=addMonths(`${ui.month}-01`,-1).slice(0,7);ui.report=null;render();}
+    else if(act==='next-month'){ui.month=addMonths(`${ui.month}-01`,1).slice(0,7);ui.report=null;render();}
     else if(act==='type-filter'){ui.filterType=btn.dataset.value;render();}
     else if(act==='toggle-all-months'){ui.allMonths=!ui.allMonths;render();}
     else if(act==='toggle-paid')togglePaid(id);
@@ -2930,6 +3236,7 @@ function bindEvents(){
     if(e.target.id==='goals-form')saveGoals(e);
     if(e.target.id==='account-form')saveAccount(e);
     if(e.target.id==='card-form')saveCard(e);
+    if(e.target.id==='planned-form')savePlanned(e);
   });
   document.addEventListener('change',e=>{
     if(e.target.matches('#entry-form input[name="entry-type"]'))updateEditorType();
@@ -2951,6 +3258,7 @@ function bindEvents(){
   });
 }
 function init(){
+  applyTheme();
   readData();
   bindEvents();
   render();
@@ -2958,7 +3266,7 @@ function init(){
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Modo offline indisponível',e));
 }
 window.MF={get db(){return db;},ui,render,saveData,toast,money,rawMoney,parseMoney,todayISO,dateFromISO,addMonths,monthKey,isValidDate,isSettled,overdue,alerts,statusObj,shortDate,monthlyTotals,getCurrentBalance,getCardStats,nextCardDueDate,daysBetween,openEditor,safe,pad,moneyInput,populateAccounts,updateRepeatExtras,uid};
-window.__MF_TEST = {parseMoney,addMonths,daysBetween,monthlyTotals,getCurrentBalance,normalizeImport,getData:()=>JSON.parse(JSON.stringify(db)),setData:d=>{db=d;saveData();render();},showTab,openEditor};
+window.__MF_TEST = {parseMoney,addMonths,daysBetween,monthlyTotals,getCurrentBalance,normalizeImport,buildReport,plannedAllocations,plannedReserveForMonth,setTheme,getData:()=>JSON.parse(JSON.stringify(db)),setData:d=>{db=d;saveData();render();},showTab,openEditor};
 init();
 })();
   </script>

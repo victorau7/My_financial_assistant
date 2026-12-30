@@ -2,67 +2,49 @@
 
 Controle pessoal de contas a pagar e receber (HTML + JS puro, sem build).
 
-## Estrutura final da pasta
+Recursos: registro rápido por texto e voz, **leitura de QR code de cupom fiscal** (NFC-e/SAT, pela câmera, foto ou link/chave), contas e cartões, agenda de
+vencimentos, metas, **compras futuras** com reserva dividida entre os meses
+escolhidos, **relatórios** do mês / últimos 3 meses / ano todo (com exportação
+CSV), simulador "Posso comprar isso?" e **modo escuro** (claro, escuro ou automático pelo aparelho; o escuro é o padrão) e **novo visual** em azul-petróleo com cartões de vidro, brilho verde-azulado, saudação na tela inicial e blocos coloridos de gastos por categoria.
+Publicado em https://financial-assistant-delta.vercel.app/
+
+## Estrutura
 
 ```
-meu-financeiro/
-├── index.html            ← SEU arquivo (com os 3 ajustes do passo 1)
-├── extras.js             ← linguagem natural, simulador, notificações
+├── index.html            ← aplicativo (telas, regras e estilos)
+├── extras.js             ← registro rápido por texto/voz, simulador "Posso comprar?", notificações
 ├── sw.js                 ← service worker (offline + avisos)
-├── manifest.webmanifest  ← instalação no celular
+├── manifest.webmanifest  ← instalação no celular (PWA)
 ├── icon-180.png · icon-192.png · icon-512.png
-├── vercel.json
-├── .gitignore
-└── README.md
+└── vercel.json
 ```
 
-## 1. Coloque o seu index.html e faça 3 ajustes
+## Publicar uma atualização
 
-Copie o seu arquivo para esta pasta com o nome exato `index.html` e edite:
+A Vercel publica automaticamente a cada `git push` na branch `main`.
+Sem terminal: no GitHub, abra o arquivo alterado, clique no lápis (Edit),
+cole o conteúdo novo e confirme com **Commit changes**.
 
-1. Na função `cashChart`, troque
-   `const offsets=[-3,-2,-1,1,2,3];` por `const offsets=[-2,-1,0,1,2,3];`
-2. Logo acima da linha `window.__MF_TEST = {`, cole:
-   ```js
-   window.MF={get db(){return db;},ui,render,saveData,toast,money,rawMoney,parseMoney,todayISO,dateFromISO,addMonths,monthKey,isValidDate,isSettled,overdue,alerts,statusObj,shortDate,monthlyTotals,getCurrentBalance,getCardStats,nextCardDueDate,daysBetween,openEditor,safe,pad,moneyInput,populateAccounts,updateRepeatExtras,uid};
-   ```
-3. Antes de `</body>`, adicione:
-   ```html
-   <script src="extras.js"></script>
-   ```
+> Ao alterar `index.html` ou `extras.js`, aumente a versão do cache em
+> `sw.js` (ex.: `mf-v7` → `mf-v8`) para quem já instalou o app receber a
+> atualização.
 
-## 2. Enviar para o GitHub
+## Rodar localmente
 
-Pelo site: crie um repositório vazio em github.com/new, clique em **uploading an existing file** e arraste TODO o conteúdo da pasta (inclusive `.gitignore` e `vercel.json`).
-
-Pelo terminal:
+Abra `index.html` no navegador ou sirva a pasta:
 
 ```bash
-cd meu-financeiro
-git init
-git add .
-git commit -m "Meu Financeiro"
-git branch -M main
-git remote add origin https://github.com/SEU-USUARIO/meu-financeiro.git
-git push -u origin main
+python3 -m http.server 8000
+# http://localhost:8000
 ```
-
-## 3. Hospedar na Vercel
-
-1. Entre em vercel.com com sua conta do GitHub.
-2. **Add New… › Project** e importe o repositório.
-3. Em **Framework Preset** deixe **Other**. Não preencha Build Command nem Output Directory.
-4. Clique em **Deploy**. O endereço `https://seu-projeto.vercel.app` já vem com HTTPS, exigido para instalação e notificações.
-
-Cada `git push` seguinte publica uma nova versão automaticamente.
-
-## 4. Testar depois de publicar
-
-- **Android (Chrome):** abra o endereço › menu ⋮ › Instalar aplicativo. Depois vá em Ajustes › Ativar notificações.
-- **iPhone (Safari):** Compartilhar › Adicionar à Tela de Início, abra o app por lá e ative as notificações em Ajustes.
-- Microfone do Registro rápido: funciona em Chrome e Safari e pede permissão na primeira vez.
 
 ## Observações
 
-- Os dados ficam no `localStorage` de cada aparelho e domínio. Celular e computador **não sincronizam**, e trocar o endereço do site começa com dados vazios. Use Ajustes › Exportar backup.
-- Sem servidor não há aviso garantido com o app fechado; use também o botão **◷ Lembrete** (calendário).
+- Os dados ficam no `localStorage` de cada aparelho e domínio. Celular e
+  computador **não sincronizam**, e trocar o endereço do site começa com
+  dados vazios. Use Ajustes › Exportar backup regularmente — o arquivo de
+  backup **não é criptografado**.
+- Sem servidor não há aviso garantido com o app fechado; use também o
+  botão **◷ Lembrete** (calendário).
+- Microfone do Registro rápido: funciona em Chrome e Safari e pede
+  permissão na primeira vez.

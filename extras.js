@@ -12,7 +12,8 @@ const CALC = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8
 /* ---------- CSS no padrão do app ---------- */
 const style = document.createElement('style');
 style.textContent = `
-.nl-card{background:var(--surface);border:1px solid var(--teal-border);border-radius:var(--radius-lg);padding:16px;margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.nl-card{border:1px solid var(--teal-border);border-radius:var(--radius-lg);padding:16px;margin-bottom:18px;background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.6));box-shadow:0 14px 34px rgba(8,47,73,.10);backdrop-filter:blur(14px)}
+:root[data-theme="dark"] .nl-card{background:linear-gradient(150deg,rgba(23,58,84,.78),rgba(8,30,48,.86));box-shadow:0 18px 40px rgba(0,0,0,.42)}
 .nl-card h3{font-size:15px;font-weight:800;margin:0 0 4px}
 .nl-row{display:flex;gap:8px;margin-top:10px}
 .nl-row input{flex:1;min-width:0;min-height:46px;border:1px solid var(--line-strong);border-radius:12px;padding:0 13px;font-size:16px;background:var(--surface)}
@@ -22,10 +23,15 @@ style.textContent = `
 @keyframes mfpulse{50%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.icon-button.listening{animation:none}}
 .nl-examples{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+@media (max-width:560px){.nl-row{flex-wrap:wrap}.nl-row input{flex:1 1 calc(100% - 54px)}.nl-row .primary-button{flex:1 1 100%}}
 .nl-preview{margin-top:12px;padding:13px;border-radius:13px;background:var(--teal-light);border:1px solid var(--teal-border);font-size:13px}
-.nl-preview .pill-row{margin:8px 0 12px}.nl-preview .pill{background:#fff}
+.nl-preview .pill-row{margin:8px 0 12px}.nl-preview .pill{background:var(--surface)}
+.nl-voice-status{font-size:12px;color:var(--teal-dark);font-weight:700;margin-top:8px;min-height:16px}
+.nl-qr-btn{margin-top:10px;width:100%}
+#qr-video{width:100%;max-height:46vh;object-fit:cover;border-radius:14px;background:#000;display:none}
+.qr-status{font-size:12.5px;color:var(--ink-secondary);font-weight:700;margin:10px 0;line-height:1.5}
 .verdict{border-radius:var(--radius-lg);padding:16px;margin-bottom:14px;border:1px solid}
-.verdict.ok{background:var(--green-soft);border-color:#a7f3d0}.verdict.warn{background:var(--yellow-soft);border-color:#fde68a}.verdict.bad{background:var(--red-soft);border-color:var(--red-border)}
+.verdict.ok{background:var(--green-soft);border-color:var(--green)}.verdict.warn{background:var(--yellow-soft);border-color:var(--yellow)}.verdict.bad{background:var(--red-soft);border-color:var(--red-border)}
 .verdict h3{margin:0 0 4px;font-size:16px;font-weight:800}.verdict p{margin:0;font-size:12.5px;color:var(--ink-secondary);line-height:1.5}
 .table-scroll{overflow-x:auto;margin-bottom:14px}
 .sim-table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -36,7 +42,6 @@ style.textContent = `
 #sim-dialog .insight-list{margin-bottom:14px}
 .verdict ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--ink-secondary)}.verdict .tip{margin-top:10px}`;
 document.head.appendChild(style);
-document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">');
 
 /* Forma de pagamento: remove Boleto e Débito automático */
 document.querySelectorAll('#entry-method option').forEach(o => { if (/^(Boleto|Débito automático)$/.test(o.textContent.trim())) o.remove(); });
@@ -47,14 +52,60 @@ const NL_CATS = {
   expense:[['Alimentação','almoco|jantar|lanche|cafe|mercado|supermercado|padaria|restaurante|ifood|pizza|feira|acougue|hamburguer|sorvete|comida'],['Transporte','uber|99|gasolina|combustivel|onibus|estacionamento|pedagio|metro|taxi|passagem|oficina|carro'],['Moradia','aluguel|condominio|luz|energia|agua|gas|internet|iptu|reforma'],['Saúde','farmacia|remedio|medico|consulta|dentista|plano de saude|exame|academia'],['Educação','curso|escola|faculdade|livro|mensalidade|material escolar'],['Lazer','cinema|bar|show|viagem|passeio|festa|jogo|balada|hotel'],['Assinaturas','netflix|spotify|assinatura|youtube|prime|disney|icloud'],['Impostos','imposto|ipva|irpf|taxa|multa'],['Dívidas','emprestimo|financiamento|fatura|divida|juros'],['Compras','roupa|tenis|sapato|loja|shopee|amazon|eletronico|celular|presente|notebook|magalu'],['Família','filho|filha|mesada|pet|racao']],
   income:[['Salário','salario|holerite|contracheque'],['Trabalho extra','freela|freelance|bico|extra|servico'],['Reembolso','reembolso|estorno'],['Vendas','venda|vendi'],['Investimentos','dividendo|rendimento|investimento|cdb|tesouro'],['Aluguel recebido','aluguel'],['Presente','presente']]
 };
+const NUM_WORDS={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,trezentas:300,quatrocentos:400,quatrocentas:400,quinhentos:500,quinhentas:500,seiscentos:600,seiscentas:600,setecentos:700,setecentas:700,oitocentos:800,oitocentas:800,novecentos:900,novecentas:900};
+function wordsToDigits(text){
+  const toks=String(text).split(/(\s+)/); // keep separators
+  const word=i=>norm(toks[i]||'').replace(/[^a-z]/g,'');
+  let out=[],i=0;
+  while(i<toks.length){
+    if(!(word(i) in NUM_WORDS)||word(i)==='um'&&!/^(real|reais|conto|mil)\b/.test(norm(toks.slice(i+2,i+8).join('')))&&!(word(i+2) in NUM_WORDS)){
+      // 'um/uma' only counts as number when followed by scale/currency/another number word
+      if(!(word(i) in NUM_WORDS)){out.push(toks[i]);i++;continue;}
+      if(word(i)==='um'||word(i)==='uma'){out.push(toks[i]);i++;continue;}
+    }
+    let total=0,current=0,j=i,consumed=false,centavos=null;
+    while(j<toks.length){
+      const w=word(j);
+      if(w in NUM_WORDS){current+=NUM_WORDS[w];consumed=true;j+=2;continue;}
+      if(w==='e'&&consumed&&(word(j+2) in NUM_WORDS||word(j+2)==='mil')){j+=2;continue;}
+      if(w==='mil'){total+=(current||1)*1000;current=0;consumed=true;j+=2;continue;}
+      if(w==='milhao'||w==='milhoes'){total+=(current||1)*1000000;current=0;consumed=true;j+=2;continue;}
+      break;
+    }
+    if(!consumed){out.push(toks[i]);i++;continue;}
+    let value=total+current;
+    // "X reais e Y centavos"
+    const tail=toks.slice(j,j+14).join('');
+    const cm=norm(tail).match(/^\s*(?:reais|real)\s+e\s+([a-z ]+?)\s+centavos?\b/);
+    if(cm){
+      const cwords=cm[1].trim().split(/\s+/).filter(w=>w!=='e');
+      if(cwords.length&&cwords.every(w=>w in NUM_WORDS)){
+        centavos=cwords.reduce((a,w)=>a+NUM_WORDS[w],0);
+        if(centavos<100){value=Number(value+'.'+String(centavos).padStart(2,'0'));j+=tail.indexOf('centavo')>=0?0:0;
+          // advance past "reais e ... centavos" tokens
+          let k=j;while(k<toks.length&&!/centavos?/.test(word(k)))k+=2;j=k+2;
+          out.push(String(value).replace('.',','));i=j;continue;
+        }
+      }
+    }
+    out.push(String(value));i=j;
+  }
+  return out.join('');
+}
 function parseNL(text){
   const raw = String(text||'').trim(), n0 = norm(raw), today = todayISO(), cards = MF.db.cards||[];
-  let s = ' ' + raw.toLowerCase() + ' ', r;
+  let s = ' ' + wordsToDigits(raw.toLowerCase()) + ' ', r;
   const cut = re => { const m = s.match(re); s = s.replace(re,' '); return m; };
   const shift = k => { const d = dateFromISO(today); d.setDate(d.getDate()+k); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
   const future = /\b(vou|vence|vencimento|agendar|agendado|agendada|pagar|receber|receberei)\b/.test(n0);
   let due = today;
-  if (cut(/\bontem\b/)) due = shift(-1);
+  if ((r = cut(/\bdaqui a (\d{1,3}) (dias?|semanas?|meses|mes)\b/))) {
+    const n=Number(r[1]);
+    due = r[2].startsWith('semana') ? shift(n*7) : r[2].startsWith('mes') ? addMonths(today,n) : shift(n);
+  }
+  else if (cut(/\bsemana que vem\b/)) due = shift(7);
+  else if (cut(/\bmes que vem\b|\bmês que vem\b/)) due = addMonths(today,1);
+  else if (cut(/\bontem\b/)) due = shift(-1);
   else if (cut(/\bamanh[aã]?(?=\s)/)) due = shift(1);
   else if (cut(/\bhoje\b/)) due = today;
   else if ((r = cut(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/))) {
@@ -62,7 +113,7 @@ function parseNL(text){
     if (isValidDate(iso)) due = iso;
   } else if ((r = cut(/\bdia\s+(\d{1,2})\b/))) {
     const [y,m] = today.split('-').map(Number), d = Math.min(Number(r[1]), new Date(y,m,0).getDate());
-    if (d >= 1) { due = `${y}-${pad(m)}-${pad(d)}`; if (due < today && future) due = addMonths(due,1); }
+    if (d >= 1) { due = `${y}-${pad(m)}-${pad(d)}`; if (due < today && !/\b(paguei|gastei|comprei|recebi|ganhei)\b/.test(n0)) due = addMonths(due,1); }
   }
   let inst = 1;
   if ((r = cut(/\b(?:em\s+)?(\d{1,2})\s*(?:x|vezes|parcelas?)\b/))) inst = Number(r[1]);
@@ -86,16 +137,16 @@ function parseNL(text){
   const settled = income ? /\b(recebi|ganhei|entrou|caiu|recebido)\b/.test(n0) && due <= today : (!isCredit && due <= today && !future && (method !== 'Não informada' || /\b(paguei|gastei|comprei)\b/.test(n0)));
   const card = isCredit ? (cards.find(c => n0.includes(norm(c.name)) || (c.issuer && n0.includes(norm(c.issuer)))) || cards[0]) : null;
   s = s.replace(/(?:\b(?:no|na|em|com|pelo|pela|via|de|do|da)\s+)?(?:o\s+)?(?:pix|d[eé]bito|cr[eé]dito|cart[aã]o|dinheiro|esp[eé]cie|transfer[eê]ncia)\b(?:\s+de\s+(?:d[eé]bito|cr[eé]dito))?/g,' ')
-       .replace(/\b(?:gastei|paguei|comprei|recebi|ganhei|vendi|vou pagar|vou receber|reais|real|parcelad[oa])\b/g,' ').replace(/r\$/g,' ').replace(/(^|\s)[àa]\s+vista(?=\s)/g,' ');
+       .replace(/\b(?:gastei|paguei|comprei|recebi|ganhei|vendi|vou pagar|vou receber|reais|real|centavos?|parcelad[oa])\b/g,' ').replace(/r\$/g,' ').replace(/(^|\s)[àa]\s+vista(?=\s)/g,' ');
   let desc = s.replace(/\s+/g,' ').trim()
     .replace(/^(?:(?:de|do|da|no|na|em|com|por|a|o|um|uma|pelo|pela|para|pra)\s+)+/,'')
     .replace(/(?:\s+(?:de|do|da|no|na|em|com|por|a|o|e|pelo|pela|para|pra|dia))+$/,'');
   desc = (desc.charAt(0).toUpperCase() + desc.slice(1)).slice(0,110) || category;
   return {raw, type:income?'income':'expense', description:desc, amount, due, category, method, inst, settled, accountId:card?card.id:null};
 }
-let nlDraft = null, recog = null;
+let nlDraft = null;
 function nlCard(){
-  return `<form id="nl-form" class="nl-card" autocomplete="off"><h3>✨ Registro rápido</h3><p class="small-note" style="margin:0">Escreva ou fale e eu separo valor, categoria, forma de pagamento e parcelas.</p><div class="nl-row"><input id="nl-input" placeholder="Ex.: almoço 38 no débito" aria-label="Registro por linguagem natural" maxlength="160"><button type="button" class="icon-button" id="nl-mic" data-x="nl-mic" aria-label="Falar" title="Falar">${svg(MIC)}</button><button type="submit" class="primary-button">Interpretar</button></div><div class="nl-examples">Exemplos: “mercado 420 parcelado em 3x” · “recebi 1500 de freela no pix” · “luz 180 dia 10”</div><div id="nl-preview"></div></form>`;
+  return `<form id="nl-form" class="nl-card" autocomplete="off"><h3>✨ Registro rápido</h3><p class="small-note" style="margin:0">Escreva ou fale e eu separo valor, categoria, forma de pagamento e parcelas.</p><div class="nl-row"><input id="nl-input" placeholder="Ex.: almoço 38 no débito" aria-label="Registro por linguagem natural" maxlength="160"><button type="button" class="icon-button" id="nl-mic" data-x="nl-mic" aria-label="Falar" title="Falar">${svg(MIC)}</button><button type="submit" class="primary-button">Interpretar</button></div><div class="nl-voice-status" id="nl-voice-status" role="status" aria-live="polite"></div><button type="button" class="secondary-button nl-qr-btn" data-x="qr-open">📷 Ler QR code do cupom fiscal</button><div class="nl-examples">Exemplos: “mercado 420 parcelado em 3x” · “recebi 1500 de freela no pix” · “luz 180 dia 10”</div><div id="nl-preview"></div></form>`;
 }
 function nlParse(e){
   e && e.preventDefault();
@@ -126,16 +177,44 @@ function nlReview(){
   $('#entry-repeat').value = d.inst>1?'installments':'single'; $('#entry-installments').value = d.inst>1?d.inst:6;
   $('#entry-settled').checked = d.settled; updateRepeatExtras();
 }
+let voiceState=null;
+function voiceStatus(msg){const el=$('#nl-voice-status');if(el)el.textContent=msg||'';}
 function nlMic(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast('Voz indisponível neste navegador. Use Chrome/Safari ou digite.', true);
-  if (recog) { recog.stop(); return; }
-  recog = new SR(); recog.lang = 'pt-BR'; recog.interimResults = false;
-  recog.onstart = () => $('#nl-mic')?.classList.add('listening');
-  recog.onresult = ev => { $('#nl-input').value = ev.results[0][0].transcript; nlParse(); };
-  recog.onerror = ev => toast(ev.error==='not-allowed'?'Permita o uso do microfone no navegador.':'Não consegui ouvir. Tente novamente.', true);
-  recog.onend = () => { recog = null; $('#nl-mic')?.classList.remove('listening'); };
-  try { recog.start(); } catch { recog = null; }
+  if (!SR) { voiceStatus('Voz indisponível neste navegador. Use Chrome ou Safari, ou digite o lançamento.'); return toast('Voz indisponível neste navegador. Use Chrome/Safari ou digite.', true); }
+  if (voiceState) { voiceState.stopped=true; try{voiceState.recog.stop();}catch{} return; }
+  voiceState={stopped:false,retries:0,gotFinal:false,recog:null};
+  startVoice(SR);
+}
+function startVoice(SR){
+  const st=voiceState; if(!st)return;
+  const recog=new SR(); st.recog=recog; recog.lang='pt-BR';
+  recog.interimResults=true; recog.continuous=false; recog.maxAlternatives=1;
+  const btn=$('#nl-mic'), inp=$('#nl-input');
+  recog.onstart=()=>{btn?.classList.add('listening');btn?.setAttribute('aria-pressed','true');voiceStatus('🎙️ Ouvindo… fale o lançamento, ex.: “mercado 420 parcelado em 3x”. Toque no microfone para parar.');};
+  recog.onresult=ev=>{
+    let interim='',final='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const t=ev.results[i][0].transcript;
+      if(ev.results[i].isFinal)final+=t;else interim+=t;
+    }
+    if(inp)inp.value=(final||interim).trim();
+    if(interim&&!final)voiceStatus('🎙️ Ouvindo: “'+interim.trim()+'…”');
+    if(final.trim()){st.gotFinal=true;voiceStatus('Entendi: “'+final.trim()+'” — confira abaixo antes de salvar.');nlParse();}
+  };
+  recog.onerror=ev=>{
+    const msgs={'not-allowed':'Permita o uso do microfone nas configurações do navegador e tente de novo.','service-not-allowed':'O navegador bloqueou o reconhecimento de voz. Verifique as permissões do microfone.','audio-capture':'Não encontrei um microfone neste aparelho.','no-speech':'Não ouvi nada. Fale logo após tocar no microfone, perto do aparelho.','network':'O reconhecimento de voz precisa de internet e a conexão falhou.','aborted':''};
+    if(ev.error==='no-speech'&&!st.stopped&&st.retries<1){st.retries++;voiceStatus('Não ouvi nada — tentando de novo, pode falar…');return;}
+    if(msgs[ev.error]){voiceStatus(msgs[ev.error]);toast(msgs[ev.error],true);}
+    st.fatal=ev.error!=='no-speech';
+  };
+  recog.onend=()=>{
+    btn?.classList.remove('listening');btn?.setAttribute('aria-pressed','false');
+    if(st.stopped||st.gotFinal||st.fatal){if(voiceState===st)voiceState=null;return;}
+    if(st.retries>0&&st.retries<=1){st.retries++;setTimeout(()=>{if(voiceState===st)startVoice(SR);},250);return;}
+    if(voiceState===st)voiceState=null;
+  };
+  try{recog.start();}catch(e){voiceState=null;voiceStatus('Não consegui iniciar o microfone. Toque de novo para tentar.');}
 }
 
 /* ---------- Simulador "Posso comprar isso?" ---------- */
@@ -279,6 +358,202 @@ function notifCard(){
   return `<div class="settings-card" id="notif-card"><h3>🔔 Notificações no celular</h3><p>Avisos de contas a vencer e atrasadas, com a antecedência definida em cada lançamento. Status: <strong>${st}</strong>.</p><div class="button-stack">${perm==='granted'?'<button class="secondary-button" data-x="notif-test">Enviar teste</button>':perm==='default'?'<button class="primary-button" data-x="notif-enable">Ativar notificações</button>':''}${installEvt?'<button class="secondary-button" data-x="install-app">📲 Instalar aplicativo</button>':''}</div>${ios?'<div class="notice mt16">No iPhone, toque em <strong>Compartilhar › Adicionar à Tela de Início</strong> e abra o app por lá; só assim o iOS permite notificações.</div>':''}<p class="setting-info" style="margin-top:14px">Os avisos aparecem quando o app é aberto e, no Android com o app instalado, o navegador pode verificá-los em segundo plano. Para alerta garantido com o app fechado, use também o botão <strong>◷ Lembrete</strong> (calendário).</p></div>`;
 }
 
+
+/* ---------- Cupom fiscal (QR NFC-e / SAT) ---------- */
+const UF_BY_CODE={'11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO','21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA','31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS','50':'MS','51':'MT','52':'GO','53':'DF'};
+function chaveValida(ch){
+  if(!/^\d{44}$/.test(ch))return false;
+  let soma=0,peso=2;
+  for(let i=42;i>=0;i--){soma+=Number(ch[i])*peso;peso=peso===9?2:peso+1;}
+  let dv=11-(soma%11);if(dv>=10)dv=0;
+  return dv===Number(ch[43]);
+}
+function parseFiscalQR(text){
+  const raw=String(text||'').trim();if(!raw)return null;
+  let chave=null,amount=null,day=null,url=null;
+  const moneyFrom=v=>{const n=Number(String(v).replace(',','.'));return n>0?Math.round(n*100):null;};
+  try{
+    const u=new URL(raw);url=raw;
+    const p=u.searchParams.get('p'),chNFe=u.searchParams.get('chNFe');
+    if(p){
+      const parts=p.split('|');chave=parts[0];
+      if(parts.length>=7){day=Number(parts[3])||null;amount=moneyFrom(parts[4]);} // NFC-e offline: valor no QR
+    }else if(chNFe){
+      chave=chNFe;amount=moneyFrom(u.searchParams.get('vNF')||'');
+      const dh=u.searchParams.get('dhEmi');
+      if(dh){const m=decodeURIComponent(dh).match(/(\d{4})-(\d{2})-(\d{2})/);if(m)day=Number(m[3]);}
+    }
+  }catch{}
+  if(!chave&&raw.includes('|')){ // SAT (CF-e): chave|datahora|valor|cpf/cnpj|assinatura
+    const parts=raw.split('|');
+    if(/^\d{44}$/.test(parts[0])){chave=parts[0];amount=moneyFrom(parts[2]||'');
+      const m=String(parts[1]||'').match(/^(\d{4})(\d{2})(\d{2})/);if(m)day=Number(m[3]);}
+  }
+  if(!chave){const m=raw.replace(/\D/g,'').match(/\d{44}/);if(m)chave=m[0];}
+  if(!chave||!chaveValida(chave))return null;
+  const uf=UF_BY_CODE[chave.slice(0,2)]||'',yy=2000+Number(chave.slice(2,4)),mm=Number(chave.slice(4,6));
+  const cnpj=chave.slice(6,20),modelo=chave.slice(20,22),numero=Number(chave.slice(25,34));
+  if(mm<1||mm>12||!['55','65','59'].includes(modelo))return null;
+  const lastDay=new Date(yy,mm,0).getDate(),today=todayISO();
+  const d=day&&day>=1&&day<=lastDay?day:(monthKey(today)===`${yy}-${pad(mm)}`?Number(today.slice(8,10)):1);
+  const date=`${yy}-${pad(mm)}-${pad(Math.min(d,lastDay))}`;
+  const tipo=modelo==='65'?'NFC-e':modelo==='59'?'Cupom SAT':'NF-e';
+  return {chave,cnpj,uf,modelo,tipo,numero,date,amount,url,
+    cnpjFmt:cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5')};
+}
+const qrDlg=document.createElement('dialog');
+qrDlg.id='qr-dialog';qrDlg.className='entry-dialog';
+qrDlg.innerHTML=`<form id="qr-form" novalidate><div class="sheet-grabber"></div>
+<div class="sheet-header"><div><span class="eyebrow">CUPOM FISCAL</span><h2>Ler QR code</h2></div><button class="icon-button" type="button" data-x="qr-close" aria-label="Fechar">✕</button></div>
+<div class="sheet-body">
+<video id="qr-video" playsinline muted></video>
+<div class="qr-status" id="qr-status" role="status" aria-live="polite">Aponte a câmera para o QR code do cupom. Eu leio a loja, a data e, quando o cupom traz, o valor.</div>
+<div class="button-stack">
+<button type="button" class="primary-button" data-x="qr-camera">📷 Abrir câmera</button>
+<label class="secondary-button" style="text-align:center;cursor:pointer">🖼️ Ler de uma foto do cupom<input type="file" id="qr-photo" accept="image/*" class="hidden"></label>
+</div>
+<div class="field" style="margin-top:14px"><label for="qr-paste">Ou cole o link/chave do cupom</label>
+<div class="nl-row" style="margin-top:0"><input id="qr-paste" placeholder="Link da SEFAZ ou chave de 44 números"><button type="button" class="secondary-button" data-x="qr-paste-go">Ler</button></div>
+<small>Você também pode escanear com a câmera do celular, copiar o link e colar aqui.</small></div>
+<div id="qr-result"></div>
+</div></form>`;
+document.body.appendChild(qrDlg);
+let qrStream=null,qrLoop=null,qrData=null;
+function qrStatus(m){const el=$('#qr-status');if(el)el.textContent=m;}
+function stopCamera(){
+  if(qrLoop)cancelAnimationFrame(qrLoop);qrLoop=null;
+  qrStream?.getTracks().forEach(t=>t.stop());qrStream=null;
+  const v=$('#qr-video');if(v){v.srcObject=null;v.style.display='none';}
+}
+qrDlg.addEventListener('close',stopCamera);
+qrDlg.addEventListener('click',e=>{if(e.target===qrDlg)qrDlg.close();});
+function loadJsQR(){
+  if(window.jsQR)return Promise.resolve(window.jsQR);
+  return new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+    sc.onload=()=>res(window.jsQR);sc.onerror=()=>rej(new Error('cdn'));
+    document.head.appendChild(sc);
+  });
+}
+async function decodeImageData(imgData){
+  if('BarcodeDetector' in window){
+    try{
+      const det=new BarcodeDetector({formats:['qr_code']});
+      const codes=await det.detect(imgData);
+      if(codes.length)return codes[0].rawValue;
+    }catch{}
+  }
+  const jsQR=await loadJsQR();
+  const r=jsQR(imgData.data,imgData.width,imgData.height,{inversionAttempts:'attemptBoth'});
+  return r?r.data:null;
+}
+async function qrCamera(){
+  if(!navigator.mediaDevices?.getUserMedia){qrStatus('Câmera indisponível neste navegador. Use uma foto do cupom ou cole o link/chave.');return;}
+  try{
+    qrStatus('Abrindo a câmera… permita o acesso se o navegador pedir.');
+    qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#qr-video');v.srcObject=qrStream;v.style.display='block';await v.play();
+    qrStatus('🎯 Aponte para o QR code do cupom e segure firme…');
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+    let busy=false,last=0;
+    const tick=async ts=>{
+      if(!qrStream)return;
+      qrLoop=requestAnimationFrame(tick);
+      if(busy||ts-last<180||v.readyState<2)return;
+      busy=true;last=ts;
+      try{
+        const scale=Math.min(1,1280/Math.max(v.videoWidth,1));
+        canvas.width=Math.round(v.videoWidth*scale);canvas.height=Math.round(v.videoHeight*scale);
+        ctx.drawImage(v,0,0,canvas.width,canvas.height);
+        const text=await decodeImageData(ctx.getImageData(0,0,canvas.width,canvas.height));
+        if(text){stopCamera();handleFiscalText(text);return;}
+      }catch(e){stopCamera();qrStatus('Não consegui carregar o leitor de QR (precisa de internet na primeira vez). Cole o link/chave do cupom abaixo.');return;}
+      busy=false;
+    };
+    qrLoop=requestAnimationFrame(tick);
+  }catch(e){
+    qrStatus(e&&e.name==='NotAllowedError'?'Permita o uso da câmera nas configurações do navegador e tente de novo.':'Não consegui abrir a câmera. Use uma foto do cupom ou cole o link/chave.');
+  }
+}
+async function qrPhoto(file){
+  if(!file)return;
+  qrStatus('Lendo a foto do cupom…');
+  try{
+    const bmp=await createImageBitmap(file);
+    const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(bmp.width*scale);canvas.height=Math.round(bmp.height*scale);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+    const text=await decodeImageData(ctx.getImageData(0,0,canvas.width,canvas.height));
+    if(text)handleFiscalText(text);
+    else qrStatus('Não encontrei um QR code nessa foto. Tente uma foto mais perto e sem reflexo, ou cole o link/chave.');
+  }catch{qrStatus('Não consegui ler essa foto. Tente outra ou cole o link/chave do cupom.');}
+}
+async function enrichFiscal(d){
+  // Nome da loja pelo CNPJ (consulta pública) e valor na página da SEFAZ, quando possível.
+  if(typeof fetch!=='function')return d;
+  const sig=ms=>{try{return AbortSignal.timeout(ms);}catch{return undefined;}};
+  const jobs=[];
+  jobs.push(fetch('https://brasilapi.com.br/api/cnpj/v1/'+d.cnpj,{signal:sig(6000)})
+    .then(r=>r.ok?r.json():null)
+    .then(j=>{if(j)d.store=(j.nome_fantasia||j.razao_social||'').trim();})
+    .catch(()=>{}));
+  if(!d.amount&&d.url){
+    jobs.push(fetch(d.url,{signal:sig(7000)})
+      .then(r=>r.ok?r.text():'')
+      .then(html=>{
+        const text=html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+        const m=text.match(/valor\s*(?:total|a pagar)[^0-9]{0,40}([\d.]+,\d{2})/i)||text.match(/vNF[^0-9]{0,20}([\d]+[.,]\d{2})/i);
+        if(m){const v=parseMoney(m[1]);if(v>0){d.amount=v;d.amountFromSefaz=true;}}
+      }).catch(()=>{}));
+  }
+  await Promise.all(jobs);
+  return d;
+}
+async function handleFiscalText(text){
+  const d=parseFiscalQR(text);
+  if(!d){qrStatus('Esse QR não parece ser de cupom fiscal (NFC-e/SAT). Confira e tente de novo.');return;}
+  qrData=d;
+  qrStatus(`Cupom ${d.tipo} nº ${d.numero} (${d.uf}) lido. Buscando a loja${d.amount?'':' e o valor'}…`);
+  await enrichFiscal(d);
+  if(qrData!==d)return;
+  renderFiscalPreview(d);
+}
+function renderFiscalPreview(d){
+  const dup=MF.db.transactions.some(t=>(t.notes||'').includes(d.chave));
+  const desc=d.store?titleCase(d.store):`Compra ${d.tipo} — ${d.cnpjFmt}`;
+  qrStatus(dup?'⚠️ Este cupom já foi lançado antes. Confira para não duplicar.':
+    d.amount?(d.amountFromSefaz?'Valor encontrado na consulta do cupom — confira e salve.':'Cupom lido com valor. Confira e salve.'):
+    'Cupom lido. O QR não traz o valor nesta loja/estado e a consulta não respondeu — informe o valor total do cupom e salve.');
+  $('#qr-result').innerHTML=`<div class="nl-preview"><strong>${safe(d.tipo)} nº ${d.numero} · ${safe(d.uf)} · CNPJ ${safe(d.cnpjFmt)}</strong>
+  <div class="form-grid" style="margin-top:12px">
+    <div class="field wide"><label for="qr-desc">Descrição</label><input id="qr-desc" maxlength="90" value="${safe(desc)}"></div>
+    <div class="field"><label for="qr-amount">Valor total (R$) *</label><input id="qr-amount" inputmode="decimal" placeholder="0,00" value="${d.amount?moneyInput(d.amount):''}"></div>
+    <div class="field"><label for="qr-date">Data da compra</label><input id="qr-date" type="date" value="${d.date}"></div>
+    <div class="field"><label for="qr-category">Categoria</label><select id="qr-category">${['Alimentação','Compras','Transporte','Saúde','Moradia','Lazer','Outros'].map(c=>`<option ${c==='Alimentação'?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div class="field"><label for="qr-method">Como pagou</label><select id="qr-method">${['Pix','Cartão de crédito','Cartão de débito','Dinheiro','Não informada'].map(m=>`<option>${m}</option>`).join('')}</select></div>
+  </div>
+  <div class="tx-actions" style="margin-top:12px"><button type="submit" class="primary-button">✓ Salvar compra</button><button type="button" class="tertiary-button" data-x="qr-again">Ler outro cupom</button></div></div>`;
+  if(!d.amount)setTimeout(()=>$('#qr-amount')?.focus(),60);
+}
+function titleCase(s){return String(s).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).slice(0,90);}
+function saveFiscal(e){
+  e.preventDefault();
+  const d=qrData;if(!d)return;
+  const amount=parseMoney($('#qr-amount').value),date=$('#qr-date').value;
+  if(!(amount>0)||!isValidDate(date)){qrStatus('Informe o valor total do cupom e uma data válida para salvar.');return;}
+  if(MF.db.transactions.some(t=>(t.notes||'').includes(d.chave))&&!confirm('Este cupom já foi lançado. Salvar mesmo assim (duplicado)?'))return;
+  MF.db.transactions.push({id:uid(),type:'expense',description:$('#qr-desc').value.trim()||`Compra ${d.tipo}`,category:$('#qr-category').value,amount,due:date,status:'settled',paidAt:date,notes:`Cupom fiscal ${d.tipo} nº ${d.numero} · CNPJ ${d.cnpjFmt} · Chave: ${d.chave}${d.url?' · '+d.url:''}`,method:$('#qr-method').value,accountId:null,reminderDays:MF.db.settings.reminderDays??3,groupId:null,seriesType:null,installmentNumber:null,installmentsTotal:null,createdAt:new Date().toISOString()});
+  if(saveData()){try{qrDlg.close();}catch{}qrData=null;render();toast(`Compra de ${rawMoney(amount)} registrada pelo cupom fiscal.`);}
+}
+function openQr(){
+  qrData=null;$('#qr-result').innerHTML='';$('#qr-paste').value='';
+  qrStatus('Aponte a câmera para o QR code do cupom. Eu leio a loja, a data e, quando o cupom traz, o valor.');
+  if(qrDlg.showModal)qrDlg.showModal();else qrDlg.setAttribute('open','');
+}
+
 /* ---------- Integração com a tela ---------- */
 function enhance(){
   const c = $('#content'); if (!c) return;
@@ -302,6 +577,11 @@ document.addEventListener('click', e => {
   if (x==='sim') openSim();
   else if (x==='sim-close') dlg.close();
   else if (x==='nl-mic') nlMic();
+  else if (x==='qr-open') openQr();
+  else if (x==='qr-close') qrDlg.close();
+  else if (x==='qr-camera') qrCamera();
+  else if (x==='qr-paste-go') { const v=$('#qr-paste').value.trim(); if(v)handleFiscalText(v); else qrStatus('Cole o link da SEFAZ ou a chave de 44 números do cupom.'); }
+  else if (x==='qr-again') { qrData=null; $('#qr-result').innerHTML=''; qrStatus('Pronto para ler outro cupom.'); }
   else if (x==='nl-save') nlSave();
   else if (x==='nl-review') nlReview();
   else if (x==='nl-cancel') { nlDraft = null; $('#nl-preview').innerHTML = ''; }
@@ -309,9 +589,9 @@ document.addEventListener('click', e => {
   else if (x==='notif-test') showNotif('Meu Financeiro','Teste: as notificações estão funcionando 🎉','mf-test');
   else if (x==='install-app' && installEvt) { installEvt.prompt(); installEvt.userChoice.then(() => { installEvt = null; render(); }); }
 });
-document.addEventListener('submit', e => { if (e.target.id==='nl-form') nlParse(e); else if (e.target.id==='sim-form') runSim(e); });
-document.addEventListener('change', e => { if (e.target.id==='sim-mode') simToggle(); });
+document.addEventListener('submit', e => { if (e.target.id==='nl-form') nlParse(e); else if (e.target.id==='sim-form') runSim(e); else if (e.target.id==='qr-form') saveFiscal(e); });
+document.addEventListener('change', e => { if (e.target.id==='sim-mode') simToggle(); else if (e.target.id==='qr-photo') qrPhoto(e.target.files[0]); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDue(); });
-window.MF_EXTRAS = {parseNL};
+window.MF_EXTRAS = {parseNL,parseFiscalQR,handleFiscalText};
 enhance(); checkDue();
 })();
