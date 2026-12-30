@@ -2391,6 +2391,21 @@
     :root[data-theme="dark"] .entry-dialog{background:linear-gradient(160deg,#0d2c44,#071e30);color:var(--ink);border:1px solid rgba(94,234,212,.2)}
     .progress-track{border-radius:99px;overflow:hidden}
     .progress-fill,.cc-bar-fill{background:linear-gradient(90deg,#2dd4bf,#34d399)}
+  
+    @keyframes mfScreenIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+    @keyframes mfScreenInBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+    @keyframes mfFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    .content.screen-in{animation:mfScreenIn .34s cubic-bezier(.22,.9,.3,1)}
+    .content.screen-in-back{animation:mfScreenInBack .34s cubic-bezier(.22,.9,.3,1)}
+    .content.screen-in>*{animation:mfFadeUp .45s cubic-bezier(.22,.9,.3,1) both}
+    .content.screen-in>*:nth-child(2){animation-delay:.05s}.content.screen-in>*:nth-child(3){animation-delay:.1s}
+    .content.screen-in>*:nth-child(4){animation-delay:.15s}.content.screen-in>*:nth-child(n+5){animation-delay:.2s}
+    @media (prefers-reduced-motion:reduce){.content.screen-in,.content.screen-in-back,.content.screen-in>*{animation:none}}
+    .install-banner{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,rgba(45,212,191,.16),rgba(45,212,191,.05));border:1px solid rgba(45,212,191,.35);border-radius:20px;padding:16px;margin-bottom:18px}
+    .install-banner img{width:52px;height:52px;border-radius:14px;flex:none}
+    .install-banner h3{margin:0 0 2px;font-size:16px}.install-banner p{margin:0;font-size:13px;opacity:.8}
+    .install-banner .primary-button{flex:none;padding:12px 18px}
+    .install-banner .dismiss{background:none;border:0;font-size:18px;cursor:pointer;opacity:.6;flex:none;color:inherit}
   </style>
 </head>
 <body>
@@ -2809,6 +2824,21 @@ function applyTheme(){
 }
 function setTheme(pref){try{localStorage.setItem('mf-theme',pref);}catch{}applyTheme();if(ui.tab==='settings')render();}
 function userName(){try{return (localStorage.getItem('mf-user-name')||'').trim();}catch{return '';}}
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(ui.tab==='home'||ui.tab==='settings')render();});
+window.addEventListener('appinstalled',()=>{installPrompt=null;toast('Meu Financeiro instalado na tela inicial! 🎉');render();});
+function isInstalled(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent);}
+async function installApp(){
+  if(installPrompt){installPrompt.prompt();const r=await installPrompt.userChoice;if(r.outcome==='accepted')installPrompt=null;render();return;}
+  if(isIOS())toast('No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+  else toast('Abra o menu do navegador (⋮) e toque em "Instalar app" ou "Adicionar à tela inicial".');
+}
+function installBanner(){
+  if(isInstalled())return '';
+  try{if(localStorage.getItem('mf-install-dismissed'))return '';}catch{}
+  return `<div class="install-banner"><img src="icon-192.png" alt="Ícone do Meu Financeiro"><div style="flex:1"><h3>Instalar na tela inicial</h3><p>Tenha o ícone do Meu Financeiro como um app, abrindo em tela cheia.</p></div><button class="primary-button" data-action="install-app">Instalar</button><button class="dismiss" data-action="dismiss-install" aria-label="Dispensar">✕</button></div>`;
+}
 function saveName(e){e.preventDefault();const n=$('#setting-name').value.trim().slice(0,40);try{n?localStorage.setItem('mf-user-name',n):localStorage.removeItem('mf-user-name');}catch{}render();toast(n?`Pronto! Vou te chamar de ${n}.`:'Nome removido. A saudação fica genérica.');}
 function reportMonths(period){
   if(period==='year'){const y=ui.month.slice(0,4);return Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`);}
@@ -2875,7 +2905,7 @@ function renderHome(){
   const upcoming=`<div class="panel"><div class="section-heading"><h2>Próximos lançamentos</h2><button data-tab="transactions" class="link-button">Ver todos ›</button></div>${monthSample.length?`<div class="quick-list">${monthSample.map(t=>txRow(t)).join('')}</div>`:`<div class="simple-empty">Nenhum lançamento pendente para ${safe(formatMonth(ui.month))}.</div>`}</div>`;
   const insightPanel=`<div class="panel"><div class="section-heading"><h2>Diagnóstico financeiro</h2></div><div class="insight-list">${financialInsights(t,monthTx).map(x=>`<div class="insight ${x.kind}"><div class="insight-icon">${x.icon}</div><div><strong>${safe(x.title)}</strong><p>${safe(x.text)}</p></div></div>`).join('')}</div><div class="pill-row"><span class="pill tabular">Recebido: ${money(t.received)}</span><span class="pill tabular">Pago: ${money(t.paid)}</span></div></div>`;
   const plannedNow=plannedReserveForMonth(ui.month);const plannedStrip=plannedNow?`<div class="planned-strip"><span>🛒</span><span>Reserva para compras futuras em ${safe(formatMonth(ui.month))}: <strong>${money(plannedNow)}</strong></span><button data-action="go-goals">Ver compras futuras ›</button></div>`:'';
-  const greet=`<div class="greeting"><span class="greet-eyebrow">Finanças pessoais</span><h2>${userName()?`Olá, ${safe(userName())} 👋`:'Olá 👋'}</h2><p>Aqui está a sua visão financeira de ${safe(formatMonth(ui.month))}.</p></div>`;
+  const greet=installBanner()+`<div class="greeting"><span class="greet-eyebrow">Finanças pessoais</span><h2>${userName()?`Olá, ${safe(userName())} 👋`:'Olá 👋'}</h2><p>Aqui está a sua visão financeira de ${safe(formatMonth(ui.month))}.</p></div>`;
   const catTiles=(()=>{const cats=categoryTotals(monthTx).slice(0,5);if(!cats.length)return '';
     const total=cats.reduce((a,[,v])=>a+v,0);
     return `<div class="panel" style="margin-bottom:18px"><div class="section-heading"><h2>Gastos por categoria</h2><button data-tab="transactions" class="link-button">Ver todos ›</button></div><div class="cat-tiles">${cats.map(([n,v])=>{const [e,c]=catStyle(n);return `<div class="cat-tile"><span class="cat-emoji">${e}</span><span class="cat-name">${safe(n)}</span><span class="cat-value tabular">${money(v)}</span><div class="cat-bar"><i style="width:${Math.max(4,Math.round(v/total*100))}%;background:${c}"></i></div></div>`;}).join('')}</div></div>`;})();
@@ -3057,6 +3087,7 @@ function renderSettings(){
     <div class="settings-card"><h3>👋 Seu nome</h3><p>Como você quer ser chamado na tela inicial? Fica salvo só neste aparelho. Deixe vazio para uma saudação genérica.</p><form id="name-form" class="form-grid"><div class="field wide"><label for="setting-name">Seu nome</label><input id="setting-name" type="text" maxlength="40" placeholder="Ex.: Maria" value="${safe(userName())}"></div><div class="field wide"><button class="primary-button" type="submit">Salvar nome</button></div></form></div>
     <div class="settings-card"><h3>🌙 Aparência</h3><p>Escolha o tema do aplicativo. No automático, ele acompanha o modo claro/escuro do seu aparelho.</p><div class="filter-row"><button class="chip" data-action="set-theme" data-value="light">☀️ Claro</button><button class="chip" data-action="set-theme" data-value="dark">🌙 Escuro</button><button class="chip" data-action="set-theme" data-value="auto">Automático</button></div></div>
     <div class="settings-card"><h3>💾 Backup e restauração</h3><p>Seus <strong>${count} registros</strong> estão salvos neste navegador. Faça backup regularmente para não perdê-los caso troque ou limpe o celular.</p><div class="button-stack"><button class="primary-button" data-action="export">↓ Exportar backup (.json)</button><button class="secondary-button" data-action="import">↑ Restaurar backup</button></div><input id="import-file" type="file" accept=".json,application/json" class="hidden"><div class="privacy-box"><span>🔒</span><span>Sem conexão bancária e sem envio automático dos seus dados a servidores. O backup JSON contém informações pessoais <strong>sem criptografia</strong>; guarde-o em lugar seguro.</span></div></div>
+    <div class="settings-card"><h3>📱 Ícone na tela inicial</h3><p>Instale o Meu Financeiro como aplicativo: o ícone aparece na tela inicial do celular e ele abre em tela cheia, sem a barra do navegador.</p><div class="button-stack"><button class="primary-button" data-action="install-app">📲 Instalar na tela inicial</button></div><p class="setting-info" style="margin-top:12px">No iPhone (Safari): <strong>Compartilhar › Adicionar à Tela de Início</strong>. No Android: toque em Instalar ou no menu ⋮ › Instalar app.</p></div>
     <div class="settings-card"><h3>📱 Como instalar no celular</h3><p>Quando o aplicativo estiver em um endereço <strong>HTTPS</strong>, abra-o pelo navegador do celular e use <strong>Adicionar à tela inicial</strong> (Android) ou <strong>Compartilhar › Adicionar à Tela de Início</strong> (Safari no iPhone).</p><div class="notice">O aplicativo instalado funciona como um app nativo em tela cheia. Os registros ficam salvos apenas neste aparelho/navegador, até que você restaure um backup.</div></div>
     <div class="settings-card danger-zone"><h3>🗑️ Limpar lançamentos</h3><p>Remove todas as contas, recebimentos e suas observações deste aparelho. Não é possível desfazer sem um backup.</p><button class="secondary-button" data-action="clear">Apagar todos os lançamentos</button><p class="setting-info" style="margin-top:14px">As preferências e metas serão mantidas.</p></div>
   </div>`;
@@ -3070,7 +3101,9 @@ function render(){
   $('#desktop-menu').innerHTML=NAV.map(n=>`<button class="${ui.tab===n.id?'selected':''}" data-tab="${n.id}">${ICON(n.icon)} <span>${n.label}</span>${n.id==='calendar'&&alerts().length?`<span class="badge-count">${Math.min(99,alerts().length)}</span>`:''}</button>`).join('');
   $('#bottom-nav').innerHTML=NAV.filter(n=>n.mobile).map(n=>`<button class="${ui.tab===n.id?'selected':''}" data-tab="${n.id}" aria-label="${n.label}" aria-current="${ui.tab===n.id?'page':'false'}">${ICON(n.icon)}<span>${n.label}</span>${n.id==='calendar'&&alerts().length?'<span class="nav-badge"></span>':''}</button>`).join('');
   const func={home:renderHome,transactions:renderTransactions,accounts:renderAccounts,calendar:renderCalendar,goals:renderGoals,settings:renderSettings}[ui.tab];
-  $('#content').innerHTML=func();
+  const contentEl=$('#content');const order=NAV.map(n=>n.id);const back=order.indexOf(ui.tab)<order.indexOf(render._lastTab||ui.tab);render._lastTab=ui.tab;
+  contentEl.innerHTML=func();
+  contentEl.classList.remove('screen-in','screen-in-back');void contentEl.offsetWidth;contentEl.classList.add(back?'screen-in-back':'screen-in');
   if(ui.tab==='transactions')updateTransactions();
 }
 function showTab(tab){if(!NAV.some(n=>n.id===tab))return;ui.tab=tab;render();window.scrollTo({top:0,behavior:'auto'});}
@@ -3210,6 +3243,8 @@ function bindEvents(){
     else if(act==='go-goals')showTab('goals');
     else if(act==='toggle-theme'){const dark=document.documentElement.dataset.theme==='dark';setTheme(dark?'light':'dark');}
     else if(act==='set-theme')setTheme(btn.dataset.value);
+    else if(act==='install-app')installApp();
+    else if(act==='dismiss-install'){try{localStorage.setItem('mf-install-dismissed','1');}catch{}render();}
     else if(act==='report-period'){ui.reportPeriod=btn.dataset.value;ui.report=null;render();}
     else if(act==='generate-report'){ui.report=buildReport(ui.reportPeriod);render();}
     else if(act==='report-csv')exportReportCSV();
