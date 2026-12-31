@@ -2839,7 +2839,12 @@ function installBanner(){
   try{if(localStorage.getItem('mf-install-dismissed'))return '';}catch{}
   return `<div class="install-banner"><img src="icon-192.png" alt="Ícone do Meu Financeiro"><div style="flex:1"><h3>Instalar na tela inicial</h3><p>Tenha o ícone do Meu Financeiro como um app, abrindo em tela cheia.</p></div><button class="primary-button" data-action="install-app">Instalar</button><button class="dismiss" data-action="dismiss-install" aria-label="Dispensar">✕</button></div>`;
 }
-function saveName(e){e.preventDefault();const n=$('#setting-name').value.trim().slice(0,40);try{n?localStorage.setItem('mf-user-name',n):localStorage.removeItem('mf-user-name');}catch{}render();toast(n?`Pronto! Vou te chamar de ${n}.`:'Nome removido. A saudação fica genérica.');}
+function namePrompt(){
+  if(userName())return '';
+  try{if(localStorage.getItem('mf-name-dismissed'))return '';}catch{}
+  return `<div class="welcome-card"><h3>👋 Como você se chama?</h3><p>Para deixar sua experiência personalizada, informe seu nome. Ele fica salvo só neste aparelho, sem cadastro.</p><form id="welcome-name-form" class="form-grid"><div class="field wide"><label for="welcome-name">Seu nome</label><input id="welcome-name" type="text" maxlength="40" placeholder="Ex.: Maria" autocomplete="given-name"></div><div class="field wide" style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary-button" type="submit">Salvar e personalizar</button><button class="secondary-button" type="button" data-action="dismiss-name">Agora não</button></div></form></div>`;
+}
+function saveName(e){e.preventDefault();const n=(e.target.querySelector('input')?.value||'').trim().slice(0,40);try{n?localStorage.setItem('mf-user-name',n):localStorage.removeItem('mf-user-name');if(n)localStorage.removeItem('mf-name-dismissed');}catch{}render();toast(n?`Pronto! Vou te chamar de ${n}.`:'Nome removido. A saudação fica genérica.');}
 function reportMonths(period){
   if(period==='year'){const y=ui.month.slice(0,4);return Array.from({length:12},(_,i)=>`${y}-${pad(i+1)}`);}
   if(period==='quarter')return [-2,-1,0].map(o=>addMonths(`${ui.month}-01`,o).slice(0,7));
@@ -2905,7 +2910,7 @@ function renderHome(){
   const upcoming=`<div class="panel"><div class="section-heading"><h2>Próximos lançamentos</h2><button data-tab="transactions" class="link-button">Ver todos ›</button></div>${monthSample.length?`<div class="quick-list">${monthSample.map(t=>txRow(t)).join('')}</div>`:`<div class="simple-empty">Nenhum lançamento pendente para ${safe(formatMonth(ui.month))}.</div>`}</div>`;
   const insightPanel=`<div class="panel"><div class="section-heading"><h2>Diagnóstico financeiro</h2></div><div class="insight-list">${financialInsights(t,monthTx).map(x=>`<div class="insight ${x.kind}"><div class="insight-icon">${x.icon}</div><div><strong>${safe(x.title)}</strong><p>${safe(x.text)}</p></div></div>`).join('')}</div><div class="pill-row"><span class="pill tabular">Recebido: ${money(t.received)}</span><span class="pill tabular">Pago: ${money(t.paid)}</span></div></div>`;
   const plannedNow=plannedReserveForMonth(ui.month);const plannedStrip=plannedNow?`<div class="planned-strip"><span>🛒</span><span>Reserva para compras futuras em ${safe(formatMonth(ui.month))}: <strong>${money(plannedNow)}</strong></span><button data-action="go-goals">Ver compras futuras ›</button></div>`:'';
-  const greet=installBanner()+`<div class="greeting"><span class="greet-eyebrow">Finanças pessoais</span><h2>${userName()?`Olá, ${safe(userName())} 👋`:'Olá 👋'}</h2><p>Aqui está a sua visão financeira de ${safe(formatMonth(ui.month))}.</p></div>`;
+  const greet=namePrompt()+installBanner()+`<div class="greeting"><span class="greet-eyebrow">Finanças pessoais</span><h2>${userName()?`Olá, ${safe(userName())} 👋`:'Olá 👋'}</h2><p>Aqui está a sua visão financeira de ${safe(formatMonth(ui.month))}.</p></div>`;
   const catTiles=(()=>{const cats=categoryTotals(monthTx).slice(0,5);if(!cats.length)return '';
     const total=cats.reduce((a,[,v])=>a+v,0);
     return `<div class="panel" style="margin-bottom:18px"><div class="section-heading"><h2>Gastos por categoria</h2><button data-tab="transactions" class="link-button">Ver todos ›</button></div><div class="cat-tiles">${cats.map(([n,v])=>{const [e,c]=catStyle(n);return `<div class="cat-tile"><span class="cat-emoji">${e}</span><span class="cat-name">${safe(n)}</span><span class="cat-value tabular">${money(v)}</span><div class="cat-bar"><i style="width:${Math.max(4,Math.round(v/total*100))}%;background:${c}"></i></div></div>`;}).join('')}</div></div>`;})();
@@ -3244,6 +3249,7 @@ function bindEvents(){
     else if(act==='toggle-theme'){const dark=document.documentElement.dataset.theme==='dark';setTheme(dark?'light':'dark');}
     else if(act==='set-theme')setTheme(btn.dataset.value);
     else if(act==='install-app')installApp();
+    else if(act==='dismiss-name'){try{localStorage.setItem('mf-name-dismissed','1');}catch{}render();}
     else if(act==='dismiss-install'){try{localStorage.setItem('mf-install-dismissed','1');}catch{}render();}
     else if(act==='report-period'){ui.reportPeriod=btn.dataset.value;ui.report=null;render();}
     else if(act==='generate-report'){ui.report=buildReport(ui.reportPeriod);render();}
@@ -3271,7 +3277,7 @@ function bindEvents(){
     if(e.target.id==='entry-form')saveEntry(e);
     if(e.target.id==='balance-form')saveQuickBalance(e);
     if(e.target.id==='settings-form')saveSettings(e);
-    if(e.target.id==='name-form')saveName(e);
+    if(e.target.id==='name-form'||e.target.id==='welcome-name-form')saveName(e);
     if(e.target.id==='goals-form')saveGoals(e);
     if(e.target.id==='account-form')saveAccount(e);
     if(e.target.id==='card-form')saveCard(e);
